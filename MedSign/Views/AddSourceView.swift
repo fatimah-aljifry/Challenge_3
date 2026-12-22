@@ -1,5 +1,5 @@
 //
-//  AddSourceSheet.swift
+//  AddSourceView.swift
 //  MedSign
 //
 //  View: sheet to choose Pharmacist (manual) or Prescription (upload).
