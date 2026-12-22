@@ -1,0 +1,784 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld days" : {
+      "comment" : "How long: course length in days",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld أيام"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld يومًا"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "يوم واحد"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld يوم"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "يومان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld يوم"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld days"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "comment" : "How long: course length in months",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld أشهر"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld شهرًا"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "شهر واحد"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld شهر"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "شهران"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld شهر"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld months"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld pills" : {
+      "comment" : "How many: number of pills per dose",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld حبات"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld حبة"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "حبة واحدة"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld حبة"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "حبتان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld حبة"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld pill"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld pills"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld pills"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld weeks" : {
+      "comment" : "How long: course length in weeks",
+      "localizations" : {
+        "ar" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld أسابيع"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld أسبوعًا"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "أسبوع واحد"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld أسبوع"
+                }
+              },
+              "two" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "أسبوعان"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld أسبوع"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld weeks"
+                }
+              },
+              "zero" : {
+                "stringUnit" : {
+                  "state" : "machine_translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "After meal" : {
+      "comment" : "When option: take the medicine after eating",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بعد الأكل"
+          }
+        }
+      }
+    },
+    "As needed" : {
+      "comment" : "How often option: no fixed schedule",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "عند الحاجة"
+          }
+        }
+      }
+    },
+    "Before meal" : {
+      "comment" : "When option: take the medicine before eating",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قبل الأكل"
+          }
+        }
+      }
+    },
+    "Before sleep" : {
+      "comment" : "When option: take the medicine before going to sleep",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قبل النوم"
+          }
+        }
+      }
+    },
+    "Days" : {
+      "comment" : "How long unit switch",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أيام"
+          }
+        }
+      }
+    },
+    "Duration" : {
+      "comment" : "Accessibility label for the How long number wheel",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "المدة"
+          }
+        }
+      }
+    },
+    "Duration unit" : {
+      "comment" : "Accessibility label for the Days / Weeks / Months wheel",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وحدة المدة"
+          }
+        }
+      }
+    },
+    "Empty stomach" : {
+      "comment" : "When option: take the medicine on an empty stomach",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "على معدة فارغة"
+          }
+        }
+      }
+    },
+    "Every 4 hours" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كل ٤ ساعات"
+          }
+        }
+      }
+    },
+    "Every 6 hours" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كل ٦ ساعات"
+          }
+        }
+      }
+    },
+    "Every 8 hours" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كل ٨ ساعات"
+          }
+        }
+      }
+    },
+    "Every 12 hours" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كل ١٢ ساعة"
+          }
+        }
+      }
+    },
+    "Four times daily" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "٤ مرات يوميًا"
+          }
+        }
+      }
+    },
+    "g" : {
+      "comment" : "Strength unit: gram",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "غ"
+          }
+        }
+      }
+    },
+    "Half a pill" : {
+      "comment" : "How many: a dose of ½ pill",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نصف حبة"
+          }
+        }
+      }
+    },
+    "Hello pharmacist, I am deaf. Please fill in my medicine with me." : {
+      "comment" : "Banner the patient shows to the pharmacist",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مرحبًا أيها الصيدلي، أنا شخص أصم. يرجى تعبئة بيانات دوائي معي."
+          }
+        }
+      }
+    },
+    "How long" : {
+      "comment" : "Form row: length of the course",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "المدة"
+          }
+        }
+      }
+    },
+    "How many" : {
+      "comment" : "Form row: pills per dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الكمية"
+          }
+        }
+      }
+    },
+    "How often" : {
+      "comment" : "Form row: how often to take the medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "عدد المرات"
+          }
+        }
+      }
+    },
+    "international unit" : {
+      "comment" : "Strength unit: international unit",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وحدة دولية"
+          }
+        }
+      }
+    },
+    "IU" : {
+      "comment" : "Strength unit symbol: international unit",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وحدة دولية"
+          }
+        }
+      }
+    },
+    "mcg" : {
+      "comment" : "Strength unit: microgram",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مكغ"
+          }
+        }
+      }
+    },
+    "Medicine name" : {
+      "comment" : "Placeholder for the medicine name field",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اسم الدواء"
+          }
+        }
+      }
+    },
+    "mEq" : {
+      "comment" : "Strength unit: milliequivalent",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ملي مكافئ"
+          }
+        }
+      }
+    },
+    "mg" : {
+      "comment" : "Strength unit: milligram",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ملغ"
+          }
+        }
+      }
+    },
+    "mL" : {
+      "comment" : "Strength unit: milliliter",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مل"
+          }
+        }
+      }
+    },
+    "Months" : {
+      "comment" : "How long unit switch",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أشهر"
+          }
+        }
+      }
+    },
+    "New medicine" : {
+      "comment" : "Title of the add medicine screen",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "دواء جديد"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حسنًا"
+          }
+        }
+      }
+    },
+    "Once daily" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مرة يوميًا"
+          }
+        }
+      }
+    },
+    "Retake the medicine box photo" : {
+      "comment" : "Accessibility label for the camera box with a photo",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "إعادة التقاط صورة علبة الدواء"
+          }
+        }
+      }
+    },
+    "Save medicine" : {
+      "comment" : "Accessibility label for the confirm button",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حفظ الدواء"
+          }
+        }
+      }
+    },
+    "Sign language video" : {
+      "comment" : "Button that plays a sign language explanation",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فيديو بلغة الإشارة"
+          }
+        }
+      }
+    },
+    "Something went wrong" : {
+      "comment" : "Error alert title",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حدث خطأ ما"
+          }
+        }
+      }
+    },
+    "Strength" : {
+      "comment" : "Placeholder for the strength number field",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التركيز"
+          }
+        }
+      }
+    },
+    "Strength unit" : {
+      "comment" : "Accessibility label for the strength unit wheel",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وحدة التركيز"
+          }
+        }
+      }
+    },
+    "Take a photo of the medicine box" : {
+      "comment" : "Accessibility label for the empty camera box",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التقاط صورة لعلبة الدواء"
+          }
+        }
+      }
+    },
+    "The camera isn't available on this device." : {
+      "comment" : "Error when the device has no camera, e.g. the simulator",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الكاميرا غير متاحة على هذا الجهاز."
+          }
+        }
+      }
+    },
+    "The photo couldn't be saved. Please take it again." : {
+      "comment" : "Error when the box photo can't be encoded",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تعذَّر حفظ الصورة. يرجى التقاطها مرة أخرى."
+          }
+        }
+      }
+    },
+    "Three times daily" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "٣ مرات يوميًا"
+          }
+        }
+      }
+    },
+    "Twice daily" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مرتان يوميًا"
+          }
+        }
+      }
+    },
+    "unit" : {
+      "comment" : "Strength unit: unit",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وحدة"
+          }
+        }
+      }
+    },
+    "units" : {
+      "comment" : "Strength unit symbol: unit",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وحدات"
+          }
+        }
+      }
+    },
+    "Weeks" : {
+      "comment" : "How long unit switch",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أسابيع"
+          }
+        }
+      }
+    },
+    "When" : {
+      "comment" : "Form row: when to take the medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التوقيت"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}

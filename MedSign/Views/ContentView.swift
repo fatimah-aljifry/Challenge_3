@@ -1,17 +1,14 @@
+import SwiftData
 import SwiftUI
-import Playgrounds
 
 struct ContentView: View {
     var body: some View {
-        Text("Hello, world!")
-            .padding()
+        // Temporary: shows the New medicine screen until Home is built.
+        MedicineFormView()
     }
 }
 
 #Preview {
     ContentView()
-}
-
-#Playground {
-    _ = 1 + 2
+        .modelContainer(for: Medication.self, inMemory: true)
 }
