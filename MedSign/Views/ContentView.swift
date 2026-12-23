@@ -3,12 +3,11 @@ import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        // Temporary: shows the New medicine screen until Home is built.
-        MedicineFormView()
+        HomeView()
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Medication.self, inMemory: true)
+        .modelContainer(for: [Medication.self, DoseLog.self], inMemory: true)
 }

@@ -63,21 +63,7 @@ struct MedicineFormView: View {
             }
         }
         ToolbarItem(placement: .primaryAction) {
-            Button {
-                // Sign language video — added when the clips are recorded.
-            } label: {
-                Label {
-                    Text("Sign language video", comment: "Button that plays a sign language explanation")
-                } icon: {
-                    // Template vector asset, so it follows the toolbar's foreground color.
-                    Image(.signLanguage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: Layout.toolbarIconSize, height: Layout.toolbarIconSize)
-                }
-            }
-            .buttonStyle(.glassProminent)
-            .tint(Color(.signAccent))
+            SignVideoButton()
         }
     }
 
@@ -314,7 +300,6 @@ private enum Layout {
     static let cameraIconSize: CGFloat = 44
     static let iconWidth: CGFloat = 24
     static let minimumTapSize: CGFloat = 44
-    static let toolbarIconSize: CGFloat = 24
     static let wheelWidth: CGFloat = 260}
 
 // MARK: - Components

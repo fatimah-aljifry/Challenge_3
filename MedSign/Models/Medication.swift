@@ -28,6 +28,10 @@ final class Medication {
     /// Small version of `photoData` for lists and the widget.
     var thumbnailData: Data
 
+    /// Every dose the user confirmed; deleted together with the medicine.
+    @Relationship(deleteRule: .cascade, inverse: \DoseLog.medication)
+    var doseLogs: [DoseLog] = []
+
     init(
         id: UUID = UUID(),
         name: String,
@@ -57,5 +61,54 @@ final class Medication {
     /// First day after the course ends.
     var endDate: Date? {
         courseDuration.endDate(from: startDate)
+    }
+}
+
+// MARK: - Schedule
+
+extension Medication {
+    /// `true` from the start day until (not including) the day the course ends.
+    func isActive(on date: Date, calendar: Calendar = .current) -> Bool {
+        let day = calendar.startOfDay(for: date)
+        guard day >= calendar.startOfDay(for: startDate) else { return false }
+        guard let end = courseDuration.endDate(from: startDate, calendar: calendar) else { return true }
+        return day < end
+    }
+
+    /// The day's dose slots, each marked taken or not from `doseLogs`.
+    /// Empty for "as needed" medicines and on days outside the course.
+    func scheduledDoses(on date: Date, calendar: Calendar = .current) -> [ScheduledDose] {
+        guard isActive(on: date, calendar: calendar) else { return [] }
+        let day = calendar.startOfDay(for: date)
+        let taken = takenSlots(on: day, calendar: calendar)
+        return frequency.doseOffsetsInMinutes.enumerated().compactMap { index, offset in
+            guard let time = calendar.date(byAdding: .minute, value: firstDoseMinute + offset, to: day) else {
+                return nil
+            }
+            return ScheduledDose(medicationID: id, day: day, slotIndex: index, time: time,
+                                 isTaken: taken.contains(index))
+        }
+    }
+
+    /// How many "as needed" doses were logged on the day.
+    func asNeededDoseCount(on date: Date, calendar: Calendar = .current) -> Int {
+        logs(on: date, calendar: calendar).filter { $0.slotIndex == nil }.count
+    }
+
+    /// Records a dose as taken. Pass `slotIndex: nil` for an "as needed" dose.
+    /// Used by the reminder/widget flow and by "as needed" logging on Home.
+    @discardableResult
+    func logDose(slotIndex: Int?, on date: Date, takenAt: Date = .now, calendar: Calendar = .current) -> DoseLog {
+        let log = DoseLog(day: calendar.startOfDay(for: date), slotIndex: slotIndex, takenAt: takenAt)
+        doseLogs.append(log)
+        return log
+    }
+
+    private func takenSlots(on day: Date, calendar: Calendar) -> Set<Int> {
+        Set(logs(on: day, calendar: calendar).compactMap(\.slotIndex))
+    }
+
+    private func logs(on date: Date, calendar: Calendar) -> [DoseLog] {
+        doseLogs.filter { calendar.isDate($0.day, inSameDayAs: date) }
     }
 }

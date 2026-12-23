@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld / %lld" : {
+      "comment" : "Home progress: doses taken / doses scheduled today",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld / %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld / %2$lld"
+          }
+        }
+      }
+    },
     "%lld days" : {
       "comment" : "How long: course length in days",
       "localizations" : {
@@ -136,6 +153,97 @@
                 "stringUnit" : {
                   "state" : "machine_translated",
                   "value" : "%lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld doses taken today" : {
+      "comment" : "Accessibility label for a medicine's progress today",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تم تناول %1$lld من أصل %#@doses@ اليوم"
+          },
+          "substitutions" : {
+            "doses" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جرعات"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جرعة"
+                    }
+                  },
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جرعة"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جرعة"
+                    }
+                  },
+                  "two" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جرعتين"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg جرعة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$lld of %#@doses@ taken today"
+          },
+          "substitutions" : {
+            "doses" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg dose"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg doses"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "machine_translated",
+                      "value" : "%arg doses"
+                    }
+                  }
                 }
               }
             }
@@ -285,6 +393,28 @@
         }
       }
     },
+    "×%lld" : {
+      "comment" : "How many times an as-needed medicine was taken today, e.g. ×2\nPill count tag when there are more than 3 pills, e.g. ×5",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "×%lld"
+          }
+        }
+      }
+    },
+    "Add medicine" : {
+      "comment" : "Accessibility label for the add medicine button",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "إضافة دواء"
+          }
+        }
+      }
+    },
     "After meal" : {
       "comment" : "When option: take the medicine after eating",
       "localizations" : {
@@ -336,6 +466,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "أيام"
+          }
+        }
+      }
+    },
+    "Dose" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جرعة"
           }
         }
       }
@@ -516,6 +656,18 @@
         }
       }
     },
+    "Log a dose" : {
+      "comment" : "Button that records taking an as-needed medicine",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تسجيل جرعة"
+          }
+        }
+      }
+    },
     "mcg" : {
       "comment" : "Strength unit: microgram",
       "localizations" : {
@@ -534,6 +686,18 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "اسم الدواء"
+          }
+        }
+      }
+    },
+    "Medicines you add will appear here." : {
+      "comment" : "Home empty state description",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ستظهر الأدوية المُضافة هنا."
           }
         }
       }
@@ -582,6 +746,17 @@
         }
       }
     },
+    "My medicines" : {
+      "comment" : "Home screen title",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أدويتي"
+          }
+        }
+      }
+    },
     "New medicine" : {
       "comment" : "Title of the add medicine screen",
       "localizations" : {
@@ -589,6 +764,18 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "دواء جديد"
+          }
+        }
+      }
+    },
+    "No medicines yet" : {
+      "comment" : "Home empty state title",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "لا توجد أدوية بعد"
           }
         }
       }
@@ -720,6 +907,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "٣ مرات يوميًا"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "comment" : "Home progress card title",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اليوم"
           }
         }
       }

@@ -23,6 +23,27 @@ nonisolated enum Frequency: String, Codable, CaseIterable, Identifiable, Sendabl
     /// "As needed" medicines have no dose times: no checkbox and no reminders.
     var isScheduled: Bool { self != .asNeeded }
 
+    /// Minutes after the first dose for each of the day's doses; empty for "as needed".
+    /// "N times daily" spreads doses over a 12-hour waking window (e.g. 8 AM, 2 PM, 8 PM);
+    /// "every N hours" keeps a strict interval around the clock.
+    var doseOffsetsInMinutes: [Int] {
+        switch self {
+        case .onceDaily: [0]
+        case .twiceDaily: Self.offsets(count: 2, everyHours: 12)
+        case .threeTimesDaily: Self.offsets(count: 3, everyHours: 6)
+        case .fourTimesDaily: Self.offsets(count: 4, everyHours: 4)
+        case .every4Hours: Self.offsets(count: 6, everyHours: 4)
+        case .every6Hours: Self.offsets(count: 4, everyHours: 6)
+        case .every8Hours: Self.offsets(count: 3, everyHours: 8)
+        case .every12Hours: Self.offsets(count: 2, everyHours: 12)
+        case .asNeeded: []
+        }
+    }
+
+    private static func offsets(count: Int, everyHours hours: Int) -> [Int] {
+        (0..<count).map { $0 * hours * 60 }
+    }
+
     var title: LocalizedStringResource {
         switch self {
         case .onceDaily:

@@ -6,6 +6,6 @@ import SwiftUI
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: Medication.self)
+        .modelContainer(for: [Medication.self, DoseLog.self])
     }
 }
