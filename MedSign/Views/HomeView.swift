@@ -11,6 +11,7 @@ import SwiftUI
 
 struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \Medication.startDate) private var medications: [Medication]
     @State private var viewModel = HomeViewModel()
 
@@ -34,8 +35,32 @@ struct HomeView: View {
                     }
                 }
             }
-            .safeAreaInset(edge: .bottom) { addButton }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: Layout.rowSpacing) {
+                    if let undo = viewModel.pendingUndo {
+                        undoBar
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                            // Hides itself after a few seconds; restarts when another dose is checked off.
+                            .task(id: undo.id) {
+                                guard (try? await Task.sleep(for: HomeViewModel.undoDuration)) != nil else { return }
+                                viewModel.undoExpired(undo.id)
+                            }
+                    }
+                    addButton
+                }
+                .animation(.smooth, value: viewModel.pendingUndo?.id)
+            }
             .toolbarVisibility(.hidden, for: .navigationBar)
+            .sensoryFeedback(.success, trigger: viewModel.pendingUndo?.id) { _, new in new != nil }
+            .alert(
+                Text("Something went wrong", comment: "Error alert title"),
+                isPresented: isShowingError,
+                presenting: viewModel.errorMessage
+            ) { _ in
+                Button("OK", role: .cancel) {}
+            } message: { message in
+                Text(message)
+            }
         }
         // Flow: Home → "Add – Choose" sheet → Pharmacist → New medicine form.
         .sheet(isPresented: $viewModel.isAddSheetPresented) {
@@ -53,6 +78,10 @@ struct HomeView: View {
         // Roll over to the new day when the app comes back, or when the clock passes midnight.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refreshDate() }
+        }
+        // Re-books the alarms on launch and whenever a medicine is added or a dose is checked off / undone.
+        .task(id: viewModel.alarmSyncKey(for: medications)) {
+            await viewModel.updateAlarms(for: medications)
         }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIApplication.significantTimeChangeNotification) {
@@ -99,7 +128,9 @@ struct HomeView: View {
     private func medicineList(_ rows: [HomeViewModel.Row]) -> some View {
         LazyVStack(spacing: 0) {
             ForEach(rows) { row in
-                MedicineRow(row: row)
+                MedicineRow(row: row) {
+                    viewModel.statusTapped(row, in: modelContext)
+                }
                 if row.id != rows.last?.id {
                     // Inset to start under the tags, like the design.
                     Divider()
@@ -107,6 +138,39 @@ struct HomeView: View {
                 }
             }
         }
+    }
+
+    /// "Dose taken · Undo", shown for a few seconds after checking a dose off.
+    private var undoBar: some View {
+        HStack(spacing: Layout.rowSpacing) {
+            Label {
+                Text("Dose taken", comment: "Confirmation after checking a dose off on Home")
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
+            .font(.subheadline.weight(.medium))
+            Spacer(minLength: 0)
+            Button {
+                viewModel.undoTapped(in: modelContext)
+            } label: {
+                Text("Undo", comment: "Button that cancels the dose just checked off")
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(.glass)
+        }
+        .padding(.leading, Layout.cardPadding)
+        .padding(.trailing, Layout.rowSpacing)
+        .padding(.vertical, Layout.tagSpacing)
+        .glassEffect(.regular, in: .capsule)
+        .padding(.horizontal, Layout.screenPadding)
+    }
+
+    private var isShowingError: Binding<Bool> {
+        Binding(
+            get: { viewModel.errorMessage != nil },
+            set: { if !$0 { viewModel.errorMessage = nil } }
+        )
     }
 
     private var addButton: some View {
@@ -152,6 +216,8 @@ private enum Layout {
     static let maxPillIcons = 3
     static let minimumTapSize: CGFloat = 44
     static let illustrationWidth: CGFloat = 300
+    /// Extra tap area around the 36 pt status circle → 44 pt.
+    static let tapAreaOutset: CGFloat = (minimumTapSize - statusSize) / 2
 }
 
 // MARK: - Today card
@@ -213,6 +279,8 @@ private struct DoseDot: View {
 /// Box photo, timing tag, pill count tag, and today's status.
 private struct MedicineRow: View {
     let row: HomeViewModel.Row
+    /// Tapping the circle / pie checks off the next due dose.
+    let onStatusTap: () -> Void
 
     private var isComplete: Bool { row.status == .complete }
 
@@ -227,10 +295,11 @@ private struct MedicineRow: View {
             .grayscale(isComplete ? 1 : 0)
             .opacity(isComplete ? 0.6 : 1)
             Spacer(minLength: 0)
-            StatusIndicator(status: row.status, doses: row.doses)
+            StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap)
         }
         .padding(.vertical, Layout.rowVerticalPadding)
-        .accessibilityElement(children: .combine)
+        // Keeps the status button its own VoiceOver element so it can be activated.
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(row.medication.name))
     }
 }
@@ -339,26 +408,37 @@ private struct PillCountTag: View {
     }
 }
 
-/// Trailing indicator. Read-only for scheduled medicines (doses are confirmed
-/// through the reminder flow); "as needed" medicines show today's count.
+/// Trailing indicator. For scheduled medicines it's a button that checks off the next due dose;
+/// "as needed" medicines show today's count.
 private struct StatusIndicator: View {
     let status: HomeViewModel.DoseStatus
     let doses: [ScheduledDose]
+    let onTap: () -> Void
 
     var body: some View {
         switch status {
         case .pending, .partial:
-            // Several doses a day: a pie with one slice per dose. One dose: an empty circle.
-            Group {
-                if doses.count > 1 {
-                    DosePie(doses: doses)
-                } else {
-                    Circle()
-                        .strokeBorder(Color(.systemGray4), lineWidth: Layout.statusStrokeWidth)
-                        .frame(width: Layout.statusSize, height: Layout.statusSize)
+            Button {
+                onTap()
+            } label: {
+                // Several doses a day: a pie with one slice per dose. One dose: an empty circle.
+                Group {
+                    if doses.count > 1 {
+                        DosePie(doses: doses)
+                    } else {
+                        Circle()
+                            .strokeBorder(Color(.systemGray4), lineWidth: Layout.statusStrokeWidth)
+                            .frame(width: Layout.statusSize, height: Layout.statusSize)
+                    }
                 }
+                // 44 pt tap area without moving the 36 pt drawing out of line with the other rows.
+                .padding(Layout.tapAreaOutset)
+                .contentShape(.circle)
+                .padding(-Layout.tapAreaOutset)
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(statusLabel)
+            .accessibilityHint(Text("Marks the next dose as taken", comment: "Accessibility hint for the dose circle"))
         case .complete:
             Image(systemName: "checkmark.circle.fill")
                 .resizable()

@@ -46,8 +46,20 @@ final class HomeViewModel {
         case prescription
     }
 
+    /// The last dose checked off, offered for "Undo" for a few seconds.
+    struct PendingUndo: Identifiable {
+        let id = UUID()
+        let log: DoseLog
+    }
+
+    /// How long "Undo" stays on screen.
+    static let undoDuration: Duration = .seconds(4)
+
     /// The day Home shows. Refreshed when the app becomes active, so it rolls over after midnight.
     private(set) var today: Date = .now
+
+    private(set) var pendingUndo: PendingUndo?
+    var errorMessage: String?
 
     // MARK: Navigation (Home → Add – Choose sheet → New medicine form)
 
@@ -57,9 +69,11 @@ final class HomeViewModel {
     private var pendingSource: AddSource?
 
     private let calendar: Calendar
+    private let alarms: AlarmScheduler
 
-    init(calendar: Calendar = .current) {
+    init(calendar: Calendar = .current, alarms: AlarmScheduler = .shared) {
         self.calendar = calendar
+        self.alarms = alarms
     }
 
     // MARK: Derived
@@ -88,6 +102,46 @@ final class HomeViewModel {
         today = .now
     }
 
+    /// Keeps the alarms in step with the medicines and taken doses.
+    /// Asks for alarm permission the first time there is a medicine (the system shows its prompt once).
+    func updateAlarms(for medications: [Medication]) async {
+        if !medications.isEmpty {
+            await alarms.requestAuthorizationIfNeeded()
+        }
+        await alarms.reschedule(for: medications, now: .now, calendar: calendar)
+    }
+
+    /// Changes whenever something that affects the alarms changes: a medicine, a taken dose, or the day.
+    func alarmSyncKey(for medications: [Medication]) -> String {
+        let day = Int(calendar.startOfDay(for: today).timeIntervalSince1970)
+        let medicines = medications.map { "\($0.id.uuidString):\($0.doseLogs.count)" }.joined(separator: ",")
+        return "\(day)|\(medicines)"
+    }
+
+    /// Tapping a row's circle / pie: the next due dose today is marked taken.
+    func statusTapped(_ row: Row, in context: ModelContext) {
+        guard let dose = row.medication.nextDueDose(on: today, calendar: calendar) else { return }
+        let log = row.medication.logDose(slotIndex: dose.slotIndex, on: today, calendar: calendar)
+        guard save(context) else {
+            context.delete(log)
+            return
+        }
+        pendingUndo = PendingUndo(log: log)
+    }
+
+    /// Removes the dose that was just checked off.
+    func undoTapped(in context: ModelContext) {
+        guard let pendingUndo else { return }
+        self.pendingUndo = nil
+        context.delete(pendingUndo.log)
+        save(context)
+    }
+
+    /// Hides "Undo" once its time is up (unless a newer check-off replaced it).
+    func undoExpired(_ id: PendingUndo.ID) {
+        if pendingUndo?.id == id { pendingUndo = nil }
+    }
+
     /// "+" or the empty-state illustration: show the Pharmacist / Prescription sheet.
     func addMedicineTapped() {
         isAddSheetPresented = true
@@ -109,6 +163,17 @@ final class HomeViewModel {
     }
 
     // MARK: Private
+
+    @discardableResult
+    private func save(_ context: ModelContext) -> Bool {
+        do {
+            try context.save()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
 
     private func makeRow(for medication: Medication) -> Row {
         guard medication.frequency.isScheduled else {

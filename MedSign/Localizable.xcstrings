@@ -480,6 +480,17 @@
         }
       }
     },
+    "Dose taken" : {
+      "comment" : "Confirmation after checking a dose off on Home",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تم أخذ الجرعة"
+          }
+        }
+      }
+    },
     "Duration" : {
       "comment" : "Accessibility label for the How long number wheel",
       "localizations" : {
@@ -671,6 +682,17 @@
         }
       }
     },
+    "Marks the next dose as taken" : {
+      "comment" : "Accessibility hint for the dose circle",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "يضع علامة على الجرعة التالية كمأخوذة"
+          }
+        }
+      }
+    },
     "mcg" : {
       "comment" : "Strength unit: microgram",
       "extractionState" : "stale",
@@ -690,6 +712,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "اسم الدواء"
+          }
+        }
+      }
+    },
+    "Medicine reminder" : {
+      "comment" : "Lock Screen title while a reminder is snoozed",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تذكير بالدواء"
           }
         }
       }
@@ -830,6 +863,17 @@
         }
       }
     },
+    "Remind me later" : {
+      "comment" : "Alarm button: ring again in 10 minutes",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ذكّرني لاحقًا"
+          }
+        }
+      }
+    },
     "Retake the medicine box photo" : {
       "comment" : "Accessibility label for the camera box with a photo",
       "localizations" : {
@@ -870,6 +914,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "حدث خطأ ما"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "comment" : "Alarm button that turns the alarm off (doesn't mark the dose taken)",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "إيقاف"
           }
         }
       }
@@ -953,6 +1008,17 @@
         }
       }
     },
+    "Time for your medicine" : {
+      "comment" : "Alarm title when a dose is due",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حان وقت دوائك"
+          }
+        }
+      }
+    },
     "Today" : {
       "comment" : "Home progress card title",
       "localizations" : {
@@ -971,6 +1037,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "مرتان يوميًا"
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "comment" : "Button that cancels the dose just checked off",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تراجع"
           }
         }
       }

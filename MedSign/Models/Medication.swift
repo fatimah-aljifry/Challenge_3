@@ -95,8 +95,13 @@ extension Medication {
         logs(on: date, calendar: calendar).filter { $0.slotIndex == nil }.count
     }
 
+    /// The earliest dose of the day that isn't taken yet (`nil` when all are taken or "as needed").
+    func nextDueDose(on date: Date, calendar: Calendar = .current) -> ScheduledDose? {
+        scheduledDoses(on: date, calendar: calendar).first { !$0.isTaken }
+    }
+
     /// Records a dose as taken. Pass `slotIndex: nil` for an "as needed" dose.
-    /// Used by the reminder/widget flow and by "as needed" logging on Home.
+    /// Called when the user checks a dose off on Home (and later from the widget).
     @discardableResult
     func logDose(slotIndex: Int?, on date: Date, takenAt: Date = .now, calendar: Calendar = .current) -> DoseLog {
         let log = DoseLog(day: calendar.startOfDay(for: date), slotIndex: slotIndex, takenAt: takenAt)
