@@ -570,6 +570,7 @@
     },
     "g" : {
       "comment" : "Strength unit: gram",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -636,6 +637,7 @@
     },
     "international unit" : {
       "comment" : "Strength unit: international unit",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -647,6 +649,7 @@
     },
     "IU" : {
       "comment" : "Strength unit symbol: international unit",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -670,6 +673,7 @@
     },
     "mcg" : {
       "comment" : "Strength unit: microgram",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -704,6 +708,7 @@
     },
     "mEq" : {
       "comment" : "Strength unit: milliequivalent",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -715,6 +720,7 @@
     },
     "mg" : {
       "comment" : "Strength unit: milligram",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -726,6 +732,7 @@
     },
     "mL" : {
       "comment" : "Strength unit: milliliter",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -847,6 +854,7 @@
     },
     "Strength" : {
       "comment" : "Placeholder for the strength number field",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -858,6 +866,7 @@
     },
     "Strength unit" : {
       "comment" : "Accessibility label for the strength unit wheel",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -911,6 +920,17 @@
         }
       }
     },
+    "Time" : {
+      "comment" : "Form row: time to take the (first) dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الوقت"
+          }
+        }
+      }
+    },
     "Today" : {
       "comment" : "Home progress card title",
       "localizations" : {
@@ -935,6 +955,7 @@
     },
     "unit" : {
       "comment" : "Strength unit: unit",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -946,6 +967,7 @@
     },
     "units" : {
       "comment" : "Strength unit symbol: unit",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {

@@ -51,7 +51,7 @@ final class HomeViewModel {
 
     // MARK: Derived
 
-    /// Today's medicines: still-due first (by next dose time), then "as needed", then finished ones.
+    /// Today's medicines in time order (by the time they're taken); "as needed" and then finished ones last.
     func rows(for medications: [Medication]) -> [Row] {
         medications
             .filter { $0.isActive(on: today, calendar: calendar) }
@@ -95,13 +95,15 @@ final class HomeViewModel {
         return Row(medication: medication, status: status, doses: doses)
     }
 
+    /// Still-due medicines by their time of day (first dose), then "as needed",
+    /// then finished ones (greyed) at the bottom, also by time.
     private static func isOrderedBefore(_ lhs: Row, _ rhs: Row) -> Bool {
         let lhsRank = rank(of: lhs.status)
         let rhsRank = rank(of: rhs.status)
         if lhsRank != rhsRank { return lhsRank < rhsRank }
-        let lhsNext = lhs.doses.first(where: { !$0.isTaken })?.time ?? .distantFuture
-        let rhsNext = rhs.doses.first(where: { !$0.isTaken })?.time ?? .distantFuture
-        if lhsNext != rhsNext { return lhsNext < rhsNext }
+        let lhsMinute = lhs.medication.firstDoseMinute
+        let rhsMinute = rhs.medication.firstDoseMinute
+        if lhsMinute != rhsMinute { return lhsMinute < rhsMinute }
         return lhs.medication.startDate < rhs.medication.startDate
     }
 

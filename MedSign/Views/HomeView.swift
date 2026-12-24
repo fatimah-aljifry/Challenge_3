@@ -368,11 +368,6 @@ private struct DosePie: View {
         .modelContainer(HomePreviewData.container())
 }
 
-#Preview("Empty") {
-    HomeView()
-        .modelContainer(for: [Medication.self, DoseLog.self], inMemory: true)
-}
-
 #Preview("Arabic (RTL)") {
     HomeView()
         .modelContainer(HomePreviewData.container())
@@ -388,10 +383,11 @@ private enum HomePreviewData {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
-        func add(_ name: String, _ frequency: Frequency, _ timing: MealTiming, pills: Int, taken: [Int?]) {
+        func add(_ name: String, _ frequency: Frequency, _ timing: MealTiming, pills: Int,
+                 hour: Int, taken: [Int?]) {
             let medication = Medication(
                 name: name, strength: "", mealTiming: timing, pillCount: PillCount(halves: pills * 2),
-                frequency: frequency, firstDoseMinute: 8 * 60, courseDuration: .standard,
+                frequency: frequency, firstDoseMinute: hour * 60, courseDuration: .standard,
                 photoData: Data(), thumbnailData: Data()
             )
             context.insert(medication)
@@ -399,11 +395,12 @@ private enum HomePreviewData {
                 medication.logDose(slotIndex: slot, on: .now)
             }
         }
-        add("Amoxicillin", .onceDaily, .afterMeal, pills: 1, taken: [])
-        add("Omeprazole", .threeTimesDaily, .emptyStomach, pills: 2, taken: [0])
-        add("Melatonin", .onceDaily, .beforeSleep, pills: 3, taken: [])
-        add("Paracetamol", .onceDaily, .afterMeal, pills: 2, taken: [0])
-        add("Ibuprofen", .asNeeded, .afterMeal, pills: 1, taken: [nil])
+        // Inserted out of order on purpose; Home lists them by time: 7, 8, 13, 22, then as needed.
+        add("Melatonin", .onceDaily, .beforeSleep, pills: 3, hour: 22, taken: [])
+        add("Amoxicillin", .onceDaily, .afterMeal, pills: 1, hour: 13, taken: [])
+        add("Omeprazole", .threeTimesDaily, .emptyStomach, pills: 2, hour: 7, taken: [0])
+        add("Paracetamol", .onceDaily, .afterMeal, pills: 2, hour: 8, taken: [0])
+        add("Ibuprofen", .asNeeded, .afterMeal, pills: 1, hour: 8, taken: [nil])
         return container
     }
 }

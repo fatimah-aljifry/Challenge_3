@@ -22,9 +22,6 @@ final class MedicineFormViewModel {
     // MARK: Fields
 
     var name = ""
-    /// Strength number typed by the user, e.g. "500".
-    var strengthAmount = ""
-    var strengthUnit: StrengthUnit = .milligram
     var mealTiming: MealTiming = .afterMeal
     var pillCount: PillCount = .one
     var frequency: Frequency = .onceDaily
@@ -58,21 +55,10 @@ final class MedicineFormViewModel {
     // MARK: Derived
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var trimmedStrengthAmount: String { strengthAmount.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// e.g. "500 mg"; `nil` until a number is entered (strength is optional).
-    var strengthLabel: String? {
-        guard !trimmedStrengthAmount.isEmpty else { return nil }
-        return "\(trimmedStrengthAmount) \(String(localized: strengthUnit.symbol))"
-    }
-
-    /// TEMPORARY (testing): set back to `true` so ✓ needs a box photo — the patient relies on it.
-    private static let requiresPhoto = false
-
-    /// ✓ is enabled only with a name and (when required) a box photo.
-    var canSave: Bool {
-        !trimmedName.isEmpty && (photo != nil || !Self.requiresPhoto) && !isPreparingPhoto && !isSaving
-    }
+    /// Required: How often, How many and How long — they always hold a value (pickers with defaults).
+    /// Optional: photo, name, time and When. So ✓ only waits for a photo being processed or a save in progress.
+    var canSave: Bool { !isPreparingPhoto && !isSaving }
 
     /// "As needed" medicines have no first dose time.
     var showsFirstDoseTime: Bool { frequency.isScheduled }
@@ -113,7 +99,7 @@ final class MedicineFormViewModel {
         isSaving = true
         defer { isSaving = false }
 
-        // Without a photo (only possible while `requiresPhoto` is false) empty data is stored.
+        // The photo is optional; without one, empty data is stored and Home shows a placeholder.
         var photoData = Data()
         var thumbnailData = Data()
         if let photo {
@@ -131,7 +117,7 @@ final class MedicineFormViewModel {
 
         let medication = Medication(
             name: trimmedName,
-            strength: strengthLabel ?? "",
+            strength: "", // Not asked on the form; kept in the model for stored data.
             mealTiming: mealTiming,
             pillCount: pillCount,
             frequency: frequency,

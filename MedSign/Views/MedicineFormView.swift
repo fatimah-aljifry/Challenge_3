@@ -2,7 +2,7 @@
 //  MedicineFormView.swift
 //  MedSign
 //
-//  View: New medicine form (box photo, name, strength, when, how many, how often, how long).
+//  View: New medicine form (box photo, name, time, when, how many, how often, how long).
 //
 
 import SwiftData
@@ -142,33 +142,21 @@ struct MedicineFormView: View {
                 .submitLabel(.done)
             }
             .frame(minHeight: Layout.rowHeight)
-            RowDivider()
-            // Strength: type the number inline, pick the unit from a wheel.
-            HStack(spacing: Layout.rowSpacing) {
-                RowIcon(systemImage: "scalemass")
-                TextField(text: $viewModel.strengthAmount) {
-                    Text("Strength", comment: "Placeholder for the strength number field")
-                }
-                .fontWeight(.medium)
-                .keyboardType(.decimalPad)
-                WheelButton {
-                    ValueLabel(value: Text(viewModel.strengthUnit.symbol))
-                } content: {
-                    Picker(selection: $viewModel.strengthUnit) {
-                        ForEach(StrengthUnit.allCases) { unit in
-                            Text(unit.title).tag(unit)
-                        }
-                    } label: {
-                        Text("Strength unit", comment: "Accessibility label for the strength unit wheel")
+            // Time of the (first) dose; "as needed" medicines have no fixed time.
+            if viewModel.showsFirstDoseTime {
+                RowDivider()
+                WheelRow(systemImage: "clock",
+                         title: Text("Time", comment: "Form row: time to take the (first) dose"),
+                         value: Text(viewModel.firstDoseTime, format: .dateTime.hour().minute())) {
+                    DatePicker(selection: $viewModel.firstDoseTime, displayedComponents: .hourAndMinute) {
+                        Text("Time", comment: "Form row: time to take the (first) dose")
                     }
-                    .pickerStyle(.wheel)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Strength unit", comment: "Accessibility label for the strength unit wheel"))
-                .accessibilityValue(Text(viewModel.strengthUnit.title))
             }
-            .frame(minHeight: Layout.rowHeight)
         }
+        .animation(.default, value: viewModel.showsFirstDoseTime)
     }
 
     private var doseCard: some View {
