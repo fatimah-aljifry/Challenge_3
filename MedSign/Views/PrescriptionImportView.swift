@@ -2,56 +2,34 @@
 //  PrescriptionImportView.swift
 //  MedSign
 //
-//  View: Prescription upload, review, and box photo scan.
+//  View: "My medicines" empty state + "Add – Choose" sheet (Pharmacist / Prescription).
+//  Uses the same colors, fonts, buttons and spacing as HomeView and MedicineFormView.
 //
 
 import SwiftUI
-import UIKit
 
-// "My medicines" page (empty state) + "Add – Choose v3" sheet
-// Sizes are in points, measured from a 393 x 852 pt artboard. Minimum iOS 16.
+// MARK: - Layout
 
-// MARK: - Design tokens (edit colors and sizes here)
-
-private enum Theme {
-    // Sheet
-    static let sheet = Color(hex: 0xFFFFFF)
-    static let grabber = Color(hex: 0xD6DAE2)
-    static let text = Color(hex: 0x1A1C21)
-    static let chevron = Color(hex: 0x9CA3B1)
-
-    // Pharmacist card
-    static let blueCard = Color(hex: 0xF2F5FC)
-
-    // "+" capsule button
-    static let addButton = Color(hex: 0x2F5FCC)
-
-    // Prescription card
-    static let yellowCard = Color(hex: 0xFCF3DD)
-
-    // Estimates: the design only shows these underneath the dim layer
-    static let background = Color(hex: 0xFFFFFF)
-    static let titleText = Color(hex: 0x03030D)
-    static let dateText = Color(hex: 0x5B667A)
-    static let dim = Color(hex: 0x292F3D).opacity(0.5)
-}
-
-private enum Metrics {
+/// Spacing and sizes for this screen (4-point grid, same values as Home).
+private enum Layout {
     static let screenPadding: CGFloat = 20
-    static let sheetRadius: CGFloat = 32
-    static let cardRadius: CGFloat = 20
-    static let cardHeight: CGFloat = 126
-    static let cardSpacing: CGFloat = 18
-    static let cardsTop: CGFloat = 56
-    static let cardsBottom: CGFloat = 12 // plus the home indicator area
-    static let iconCircle: CGFloat = 72
-    static let avatar: CGFloat = 48
+    static let sectionSpacing: CGFloat = 24
+    static let headerSpacing: CGFloat = 4
+    static let bottomPadding: CGFloat = 8
+    static let rowSpacing: CGFloat = 12
+    static let minimumTapSize: CGFloat = 44
 
     // Empty state
     static let illustrationWidth: CGFloat = 300
-    static let addButtonWidth: CGFloat = 353
-    static let addButtonHeight: CGFloat = 58
-    static let addButtonBottom: CGFloat = 16
+
+    // Sheet
+    static let sheetTopPadding: CGFloat = 32
+    static let cardSpacing: CGFloat = 16
+    static let cardCornerRadius: CGFloat = 20
+    static let cardHeight: CGFloat = 128
+    static let cardContentSpacing: CGFloat = 8
+    static let cardIconSize: CGFloat = 72
+    static let chevronPadding: CGFloat = 16
 }
 
 // MARK: - Screen
@@ -64,23 +42,14 @@ struct MyMedicinesScreen: View {
     var onPrescription: () -> Void = {}
 
     var body: some View {
-        ZStack(alignment: .top) {
-            Theme.background.ignoresSafeArea()
-
-            Button { isAddPresented = true } label: {
-                MedicineJarIllustration()
-                    .frame(width: Metrics.illustrationWidth)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressableCardStyle())
-            .accessibilityHidden(true) // same action as the + button
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
+        VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
             header
+            illustration
         }
-        .overlay(alignment: .bottom) { addButton }
-        .accessibilityHidden(isAddPresented)
-        .overlay {
+        .padding(.horizontal, Layout.screenPadding)
+        .padding(.top, Layout.sectionSpacing)
+        .safeAreaInset(edge: .bottom) { addButton }
+        .sheet(isPresented: $isAddPresented) {
             AddMedicineSheet(
                 isPresented: $isAddPresented,
                 onPharmacist: onPharmacist,
@@ -89,174 +58,125 @@ struct MyMedicinesScreen: View {
         }
     }
 
+    /// Same header as Home: date, title and the sign language button.
     private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(Self.dateFormatter.string(from: date))
-                    .font(.system(size: 14))
-                    .foregroundColor(Theme.dateText)
-                Text("My Medicines")
-                    .font(.system(size: 30, weight: .bold))
-                    .foregroundColor(Theme.titleText)
+        HStack(alignment: .bottom) {
+            VStack(alignment: .leading, spacing: Layout.headerSpacing) {
+                Text(date, format: .dateTime.weekday(.wide).day().month(.abbreviated))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Text("My medicines", comment: "Home screen title")
+                    .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
             }
-            Spacer()
-            Button(action: onSignLanguage) {
-                SignLanguageIcon()
-                    .frame(width: Metrics.avatar, height: Metrics.avatar)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Sign language")
+            Spacer(minLength: Layout.rowSpacing)
+            SignVideoButton { onSignLanguage() }
         }
-        .padding(.horizontal, Metrics.screenPadding)
-        .padding(.top, 38)
     }
 
+    private var illustration: some View {
+        Button {
+            isAddPresented = true
+        } label: {
+            MedicineJarIllustration()
+                .frame(width: Layout.illustrationWidth)
+                .contentShape(.rect)
+        }
+        .buttonStyle(PressableCardStyle())
+        .accessibilityHidden(true) // Same action as the + button.
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Same add button as Home.
     private var addButton: some View {
-        Button { isAddPresented = true } label: {
+        Button {
+            isAddPresented = true
+        } label: {
             Image(systemName: "plus")
-                .font(.system(size: 26, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: Metrics.addButtonWidth, height: Metrics.addButtonHeight)
-                // Solid fill keeps the exact button color (system glass tints shift it)…
-                .background(Theme.addButton, in: Capsule())
-                // …while Liquid Glass adds Apple's edge highlight and press response.
-                .glassEffect(.clear.interactive(), in: Capsule())
+                .font(.title3.weight(.semibold))
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: Layout.minimumTapSize)
         }
-        .buttonStyle(.plain)
-        .padding(.bottom, Metrics.addButtonBottom)
-        .accessibilityLabel("Add medicine")
+        .buttonStyle(.glassProminent)
+        .tint(Color(.brandPrimary))
+        .accessibilityLabel(Text("Add medicine", comment: "Accessibility label for the add medicine button"))
+        .padding(.horizontal, Layout.screenPadding)
+        .padding(.bottom, Layout.bottomPadding)
     }
-
-    // Always Gregorian, as in the design, even if the phone uses the Hijri calendar.
-    private static let dateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.dateFormat = "EEEE, d MMM"
-        return formatter
-    }()
 }
 
 // MARK: - Bottom sheet
 
+/// Content of the native "Add medicine" sheet; sized to fit its two cards.
 struct AddMedicineSheet: View {
     @Binding var isPresented: Bool
     var onPharmacist: () -> Void
     var onPrescription: () -> Void
 
-    @State private var dragOffset: CGFloat = 0
+    @State private var contentHeight: CGFloat = 0
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            if isPresented {
-                Theme.dim
-                    .ignoresSafeArea()
-                    .onTapGesture { dismiss() }
-                    .accessibilityHidden(true)
-                    .transition(.opacity)
-
-                sheet
-                    .offset(y: dragOffset)
-                    .gesture(dragToDismiss)
-                    .transition(.move(edge: .bottom))
-                    .onAppear { dragOffset = 0 }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-        .animation(.spring(response: 0.35, dampingFraction: 0.9), value: isPresented)
-    }
-
-    private var sheet: some View {
-        VStack(spacing: Metrics.cardSpacing) {
-            ChoiceCard(title: "Pharmacist", background: Theme.blueCard) {
-                PharmacistIcon()
+        VStack(spacing: Layout.cardSpacing) {
+            ChoiceCard(background: Color(.surface)) {
+                Text("Pharmacist", comment: "Add medicine option: a pharmacist fills in the medicine")
+            } icon: {
+                Image(.pharm).resizable().scaledToFit()
             } action: {
                 choose(onPharmacist)
             }
 
-            ChoiceCard(title: "Prescription", background: Theme.yellowCard) {
-                PrescriptionIcon()
+            ChoiceCard(background: Color(.bannerBackground)) {
+                Text("Prescription", comment: "Add medicine option: scan a prescription")
+            } icon: {
+                Image(.scan).resizable().scaledToFit()
             } action: {
                 choose(onPrescription)
             }
         }
-        .padding(.top, Metrics.cardsTop)
-        .padding(.bottom, Metrics.cardsBottom)
-        .padding(.horizontal, Metrics.screenPadding)
-        .frame(maxWidth: .infinity)
-        .overlay(alignment: .top) {
-            Capsule()
-                .fill(Theme.grabber)
-                .frame(width: 37, height: 5)
-                .padding(.top, 12)
-                .accessibilityHidden(true)
-        }
-        .background {
-            // Extends below the screen so the bottom corners stay square.
-            RoundedRectangle(cornerRadius: Metrics.sheetRadius, style: .continuous)
-                .fill(Theme.sheet)
-                .padding(.bottom, -100)
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape) { dismiss() }
-    }
-
-    private var dragToDismiss: some Gesture {
-        DragGesture()
-            .onChanged { dragOffset = max(0, $0.translation.height) }
-            .onEnded { value in
-                if value.translation.height > 100 || value.predictedEndTranslation.height > 200 {
-                    dismiss()
-                } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
-                        dragOffset = 0
-                    }
-                }
-            }
-    }
-
-    private func dismiss() {
-        isPresented = false
+        .padding(.top, Layout.sheetTopPadding)
+        .padding(.horizontal, Layout.screenPadding)
+        .padding(.bottom, Layout.bottomPadding)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+        .presentationDetents(contentHeight > 0 ? [.height(contentHeight)] : [.medium])
+        .presentationDragIndicator(.visible)
     }
 
     private func choose(_ action: () -> Void) {
-        dismiss()
+        isPresented = false
         action()
     }
 }
 
 // MARK: - Card
 
-private struct ChoiceCard<Icon: View>: View {
-    let title: LocalizedStringKey
+private struct ChoiceCard<Title: View, Icon: View>: View {
     let background: Color
+    @ViewBuilder let title: Title
     @ViewBuilder let icon: Icon
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: 6) {
+        Button {
+            action()
+        } label: {
+            VStack(spacing: Layout.cardContentSpacing) {
                 icon
-                    .frame(width: Metrics.iconCircle, height: Metrics.iconCircle)
+                    .frame(width: Layout.cardIconSize, height: Layout.cardIconSize)
                     .accessibilityHidden(true)
-                Text(title)
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(Theme.text)
+                title
+                    .font(.headline)
+                    .foregroundStyle(.primary)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: Metrics.cardHeight)
+            .frame(minHeight: Layout.cardHeight)
             .overlay(alignment: .trailing) {
-                Image(systemName: "chevron.forward") // flips in Arabic
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(Theme.chevron)
-                    .padding(.trailing, 17)
+                Image(systemName: "chevron.forward") // Flips in Arabic.
+                    .font(.headline)
+                    .foregroundStyle(.tertiary)
+                    .padding(.trailing, Layout.chevronPadding)
                     .accessibilityHidden(true)
             }
-            .background(
-                background,
-                in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
-            )
+            .background(background, in: .rect(cornerRadius: Layout.cardCornerRadius))
         }
         .buttonStyle(PressableCardStyle())
     }
@@ -271,71 +191,33 @@ private struct PressableCardStyle: ButtonStyle {
     }
 }
 
-// MARK: - Icons (images from Assets.xcassets)
-
-private struct PharmacistIcon: View {
-    var body: some View {
-        Image("pharm")
-            .resizable()
-            .scaledToFit()
-    }
-}
-
-private struct PrescriptionIcon: View {
-    var body: some View {
-        Image("scan")
-            .resizable()
-            .scaledToFit()
-    }
-}
-
-/// The "signhands" picture from Assets.xcassets (yellow circle with two hands).
-private struct SignLanguageIcon: View {
-    var body: some View {
-        Image("signhands")
-            .resizable()
-            .scaledToFit()
-    }
-}
-
 // MARK: - Medicine jar illustration
 
 /// The "medimage" picture from Assets.xcassets (transparent background).
 struct MedicineJarIllustration: View {
     var body: some View {
-        Image("medimage")
+        Image(.medimage)
             .resizable()
             .scaledToFit()
             .accessibilityHidden(true)
     }
 }
 
-// MARK: - Helpers
+// MARK: - Previews
 
-private extension Color {
-    init(hex: UInt32) {
-        self.init(
-            .sRGB,
-            red: Double((hex >> 16) & 0xFF) / 255,
-            green: Double((hex >> 8) & 0xFF) / 255,
-            blue: Double(hex & 0xFF) / 255,
-            opacity: 1
-        )
-    }
+#Preview("Empty") {
+    @Previewable @State var isAddPresented = false
+    MyMedicinesScreen(isAddPresented: $isAddPresented)
 }
 
-// MARK: - Preview
-
-private struct PreviewHost: View {
-    @State private var isAddPresented = false
-
-    var body: some View {
-        MyMedicinesScreen(isAddPresented: $isAddPresented)
-    }
+#Preview("Add sheet") {
+    @Previewable @State var isAddPresented = true
+    MyMedicinesScreen(isAddPresented: $isAddPresented)
 }
 
-struct MyMedicinesScreen_Previews: PreviewProvider {
-    static var previews: some View {
-        PreviewHost()
-    }
+#Preview("Arabic (RTL)") {
+    @Previewable @State var isAddPresented = true
+    MyMedicinesScreen(isAddPresented: $isAddPresented)
+        .environment(\.locale, Locale(identifier: "ar"))
+        .environment(\.layoutDirection, .rightToLeft)
 }
