@@ -808,6 +808,28 @@
         }
       }
     },
+    "Pharmacist" : {
+      "comment" : "Add medicine option: a pharmacist fills in the medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الصيدلي"
+          }
+        }
+      }
+    },
+    "Prescription" : {
+      "comment" : "Add medicine option: scan a prescription",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الوصفة الطبية"
+          }
+        }
+      }
+    },
     "Retake the medicine box photo" : {
       "comment" : "Accessibility label for the camera box with a photo",
       "localizations" : {

@@ -17,21 +17,38 @@ struct HomeView: View {
     var body: some View {
         let rows = viewModel.rows(for: medications)
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
-                    header
-                    if !rows.isEmpty {
-                        TodayCard(progress: viewModel.progress(for: medications))
-                        // Rows carry their own vertical padding; subtract it so the gap matches the others.
-                        medicineList(rows)
-                            .padding(.top, -Layout.rowVerticalPadding)
+            Group {
+                if rows.isEmpty {
+                    emptyState
+                } else {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
+                            header
+                            TodayCard(progress: viewModel.progress(for: medications))
+                            // Rows carry their own vertical padding; subtract it so the gap matches the others.
+                            medicineList(rows)
+                                .padding(.top, -Layout.rowVerticalPadding)
+                        }
+                        .padding(.horizontal, Layout.screenPadding)
+                        .padding(.top, Layout.sectionSpacing)
                     }
                 }
-                .padding(.horizontal, Layout.screenPadding)
-                .padding(.top, Layout.sectionSpacing)
             }
             .safeAreaInset(edge: .bottom) { addButton }
             .toolbarVisibility(.hidden, for: .navigationBar)
+        }
+        // Flow: Home → "Add – Choose" sheet → Pharmacist → New medicine form.
+        .sheet(isPresented: $viewModel.isAddSheetPresented) {
+            viewModel.addSheetDismissed()
+        } content: {
+            AddMedicineSheet(
+                isPresented: $viewModel.isAddSheetPresented,
+                onPharmacist: { viewModel.sourceChosen(.pharmacist) },
+                onPrescription: { viewModel.sourceChosen(.prescription) }
+            )
+        }
+        .fullScreenCover(isPresented: $viewModel.isMedicineFormPresented) {
+            MedicineFormView()
         }
         // Roll over to the new day when the app comes back, or when the clock passes midnight.
         .onChange(of: scenePhase) { _, phase in
@@ -59,6 +76,24 @@ struct HomeView: View {
             Spacer(minLength: Layout.rowSpacing)
             SignVideoButton()
         }
+    }
+
+    /// No medicines yet: the teammate's illustration; tapping it does the same as "+".
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
+            header
+            Button {
+                viewModel.addMedicineTapped()
+            } label: {
+                MedicineJarIllustration()
+                    .frame(width: Layout.illustrationWidth)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHidden(true) // Same action as the + button.
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .padding(.horizontal, Layout.screenPadding)
+        .padding(.top, Layout.sectionSpacing)
     }
 
     private func medicineList(_ rows: [HomeViewModel.Row]) -> some View {
@@ -116,6 +151,7 @@ private enum Layout {
     static let pieInset: CGFloat = 1.5
     static let maxPillIcons = 3
     static let minimumTapSize: CGFloat = 44
+    static let illustrationWidth: CGFloat = 300
 }
 
 // MARK: - Today card
@@ -362,6 +398,11 @@ private struct DosePie: View {
 }
 
 // MARK: - Previews
+
+#Preview("No medicines") {
+    HomeView()
+        .modelContainer(for: [Medication.self, DoseLog.self], inMemory: true)
+}
 
 #Preview("Today") {
     HomeView()

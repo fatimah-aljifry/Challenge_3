@@ -40,8 +40,21 @@ final class HomeViewModel {
         var totalCount: Int { doses.count }
     }
 
+    /// Where the add flow goes after the "Add – Choose" sheet.
+    enum AddSource {
+        case pharmacist
+        case prescription
+    }
+
     /// The day Home shows. Refreshed when the app becomes active, so it rolls over after midnight.
     private(set) var today: Date = .now
+
+    // MARK: Navigation (Home → Add – Choose sheet → New medicine form)
+
+    var isAddSheetPresented = false
+    var isMedicineFormPresented = false
+    /// The option picked in the sheet; opened once the sheet has finished closing.
+    private var pendingSource: AddSource?
 
     private let calendar: Calendar
 
@@ -75,8 +88,25 @@ final class HomeViewModel {
         today = .now
     }
 
-    /// Placeholder until the add flow is connected.
-    func addMedicineTapped() {}
+    /// "+" or the empty-state illustration: show the Pharmacist / Prescription sheet.
+    func addMedicineTapped() {
+        isAddSheetPresented = true
+    }
+
+    /// Called by the sheet; the next screen opens in `addSheetDismissed()`,
+    /// because SwiftUI can't present a new screen while the sheet is still closing.
+    func sourceChosen(_ source: AddSource) {
+        pendingSource = source
+        isAddSheetPresented = false
+    }
+
+    func addSheetDismissed() {
+        defer { pendingSource = nil }
+        switch pendingSource {
+        case .pharmacist: isMedicineFormPresented = true
+        case .prescription, nil: break // Prescription scan isn't built yet.
+        }
+    }
 
     // MARK: Private
 

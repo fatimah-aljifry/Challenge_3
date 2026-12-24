@@ -217,7 +217,6 @@ struct MedicineJarIllustration: View {
 
 #Preview("Arabic (RTL)") {
     @Previewable @State var isAddPresented = true
+    // Switch the canvas language to Arabic: environment overrides don't reach the sheet.
     MyMedicinesScreen(isAddPresented: $isAddPresented)
-        .environment(\.locale, Locale(identifier: "ar"))
-        .environment(\.layoutDirection, .rightToLeft)
 }
