@@ -2,10 +2,11 @@
 //  MedicineFormViewModel.swift
 //  MedSign
 //
-//  ViewModel: New medicine form — field state, −/+ logic, photo, and saving.
+//  ViewModel: New medicine form — field state, photo + box check, saving, and prescription pre-fill.
 //
 
 import Foundation
+import ImageIO
 import Observation
 import SwiftData
 import UIKit
@@ -23,10 +24,26 @@ final class MedicineFormViewModel {
 
     var name = ""
     var mealTiming: MealTiming = .afterMeal
-    var pillCount: PillCount = .one
-    var frequency: Frequency = .onceDaily
+    var pillCount: PillCount = .one {
+        didSet { needsReview.remove(.pillCount) }
+    }
+    var frequency: Frequency = .onceDaily {
+        didSet { needsReview.remove(.frequency) }
+    }
     var firstDoseTime: Date
-    private(set) var courseDuration: CourseDuration = .standard
+    private(set) var courseDuration: CourseDuration = .standard {
+        didSet { needsReview.remove(.courseDuration) }
+    }
+
+    // MARK: Prescription
+
+    /// Fields read from a prescription that the user should check (shown in yellow).
+    /// A field leaves this set as soon as the user changes it.
+    private(set) var needsReview: Set<PrescriptionItem.Field> = []
+    /// The prescription's own instructions, shown so the user can compare.
+    private(set) var prescriptionInstructions: String?
+
+    var isFromPrescription: Bool { prescriptionInstructions != nil }
 
     /// Number column of the "How long" wheel (1–30).
     var courseValue: Int {
@@ -47,6 +64,25 @@ final class MedicineFormViewModel {
     private(set) var isPreparingPhoto = false
     var isCameraPresented = false
 
+    // MARK: Box check
+
+    enum BoxCheck {
+        case checking, matches, doesNotMatch
+    }
+
+    /// Text read from the box photo; `nil` until read (or if it couldn't be read).
+    private var boxText: [String]?
+    private var isReadingBox = false
+
+    /// ✓ / ✗ on the box photo: does the box show the medicine name?
+    /// `nil` without a photo or a name. Follows the name as it's edited.
+    var boxCheck: BoxCheck? {
+        guard photo != nil else { return nil }
+        if isReadingBox { return .checking }
+        guard let boxText, let shows = BoxLabelChecker.boxShows(name: name, in: boxText) else { return nil }
+        return shows ? .matches : .doesNotMatch
+    }
+
     // MARK: Status
 
     private(set) var isSaving = false
@@ -65,13 +101,24 @@ final class MedicineFormViewModel {
 
     private let calendar: Calendar
 
-    init(calendar: Calendar = .current) {
+    /// Pass a `prescriptionItem` to start with the values read from a prescription.
+    init(prescriptionItem: PrescriptionItem? = nil, calendar: Calendar = .current) {
         self.calendar = calendar
         self.firstDoseTime = calendar.date(
             byAdding: .minute,
             value: Self.defaultFirstDoseMinute,
             to: calendar.startOfDay(for: .now)
         ) ?? .now
+        if let prescriptionItem {
+            name = prescriptionItem.name
+            mealTiming = prescriptionItem.mealTiming
+            pillCount = prescriptionItem.pillCount
+            frequency = prescriptionItem.frequency
+            courseDuration = prescriptionItem.courseDuration
+            // Set last: the assignments above would otherwise clear it.
+            needsReview = prescriptionItem.needsReview
+            prescriptionInstructions = prescriptionItem.instructions
+        }
     }
 
     // MARK: Intents
@@ -88,9 +135,23 @@ final class MedicineFormViewModel {
     /// Downsizes the captured photo off the main thread so a full-resolution image is never kept.
     func photoCaptured(_ image: UIImage) async {
         isPreparingPhoto = true
-        defer { isPreparingPhoto = false }
         let size = Self.fittedSize(of: image, maxPixelSize: Self.photoMaxPixelSize)
-        photo = await image.byPreparingThumbnail(ofSize: size) ?? image
+        let photo = await image.byPreparingThumbnail(ofSize: size) ?? image
+        self.photo = photo
+        isPreparingPhoto = false
+        await readBox(photo)
+    }
+
+    /// Reads the words on the box so they can be compared with the name.
+    private func readBox(_ photo: UIImage) async {
+        boxText = nil
+        guard let cgImage = photo.cgImage else { return }
+        isReadingBox = true
+        defer { isReadingBox = false }
+        let text = try? await BoxLabelChecker.text(on: cgImage,
+                                                   orientation: CGImagePropertyOrientation(photo.imageOrientation))
+        // Ignore the result if the photo was retaken meanwhile.
+        if self.photo === photo { boxText = text }
     }
 
     /// Saves the medicine into `context`. Returns `true` on success so the view can dismiss.
@@ -153,5 +214,22 @@ final class MedicineFormViewModel {
         guard longestSide > maxPixelSize else { return CGSize(width: pixelWidth, height: pixelHeight) }
         let ratio = maxPixelSize / longestSide
         return CGSize(width: (pixelWidth * ratio).rounded(), height: (pixelHeight * ratio).rounded())
+    }
+}
+
+private extension CGImagePropertyOrientation {
+    /// Vision needs the photo's orientation to read sideways or upside-down text.
+    init(_ orientation: UIImage.Orientation) {
+        switch orientation {
+        case .up: self = .up
+        case .down: self = .down
+        case .left: self = .left
+        case .right: self = .right
+        case .upMirrored: self = .upMirrored
+        case .downMirrored: self = .downMirrored
+        case .leftMirrored: self = .leftMirrored
+        case .rightMirrored: self = .rightMirrored
+        @unknown default: self = .up
+        }
     }
 }

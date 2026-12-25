@@ -44,13 +44,13 @@
         "ar" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "يستخدم MedSign الكاميرا لالتقاط صورة لعلبة الدواء حتى تتمكن من التعرف على دوائك."
+            "value" : "يستخدم MedSign الكاميرا لالتقاط صورة لعلبة الدواء والتحقق من أنها تطابق دواءك."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "MedSign uses the camera to take a photo of the medicine box so you can recognize your medicine."
+            "state" : "machine_translated",
+            "value" : "MedSign uses the camera to take a photo of the medicine box and check that it matches your medicine."
           }
         }
       }

@@ -9,15 +9,42 @@ import SwiftData
 import SwiftUI
 
 struct MedicineFormView: View {
+    /// "Medicine 1 of 2" when adding several medicines from a prescription.
+    struct Position {
+        let number: Int
+        let total: Int
+    }
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel = MedicineFormViewModel()
+    @State private var viewModel: MedicineFormViewModel
+
+    private let position: Position?
+    private let onSaved: (() -> Void)?
+    private let onClose: (() -> Void)?
+
+    /// - Parameters:
+    ///   - prescriptionItem: values read from a prescription; uncertain fields are highlighted.
+    ///   - onSaved / onClose: replace the default "dismiss" (used to step through several medicines).
+    init(prescriptionItem: PrescriptionItem? = nil,
+         position: Position? = nil,
+         onSaved: (() -> Void)? = nil,
+         onClose: (() -> Void)? = nil) {
+        _viewModel = State(initialValue: MedicineFormViewModel(prescriptionItem: prescriptionItem))
+        self.position = position
+        self.onSaved = onSaved
+        self.onClose = onClose
+    }
 
     var body: some View {
         NavigationStack {
             // Fixed layout — the whole form fits on one screen, so there's no scrolling.
             VStack(spacing: Layout.sectionSpacing) {
-                pharmacistBanner
+                if viewModel.isFromPrescription {
+                    prescriptionBanner
+                } else {
+                    pharmacistBanner
+                }
                 cameraBox
                 nameCard
                 doseCard
@@ -31,7 +58,7 @@ struct MedicineFormView: View {
             .safeAreaInset(edge: .bottom) { confirmButton }
             // Keep the layout still when the keyboard appears for the name field.
             .ignoresSafeArea(.keyboard, edges: .bottom)
-            .navigationTitle(Text("New medicine", comment: "Title of the add medicine screen"))
+            .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbarContent }
             .fullScreenCover(isPresented: $viewModel.isCameraPresented) {
@@ -59,7 +86,7 @@ struct MedicineFormView: View {
         ToolbarItem(placement: .cancellationAction) {
             // System close button: renders as a Liquid Glass "xmark".
             Button(role: .close) {
-                dismiss()
+                if let onClose { onClose() } else { dismiss() }
             }
         }
         ToolbarItem(placement: .primaryAction) {
@@ -80,6 +107,35 @@ struct MedicineFormView: View {
                  comment: "Banner the patient shows to the pharmacist")
                 .font(.footnote.weight(.medium))
                 .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(Layout.cardPadding)
+        .background(Color(.bannerBackground), in: .rect(cornerRadius: Layout.cornerRadius))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// From a prescription: what it said, and a note to check the yellow fields.
+    private var prescriptionBanner: some View {
+        HStack(alignment: .firstTextBaseline, spacing: Layout.rowSpacing) {
+            Image(systemName: "doc.text.magnifyingglass")
+                .font(.body)
+                .foregroundStyle(Color(.bannerIcon))
+                .frame(width: Layout.iconWidth)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Layout.bannerLineSpacing) {
+                if let instructions = viewModel.prescriptionInstructions, !instructions.isEmpty {
+                    Text(verbatim: "“\(instructions)”")
+                        .font(.footnote.weight(.semibold))
+                        .lineLimit(2)
+                }
+                (viewModel.needsReview.isEmpty
+                    ? Text("Please check before saving.",
+                           comment: "Banner on a form pre-filled from a prescription, under the prescription's instructions")
+                    : Text("Please check the yellow fields.",
+                           comment: "Banner on a form pre-filled from a prescription with uncertain fields"))
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(Layout.cardPadding)
         .background(Color(.bannerBackground), in: .rect(cornerRadius: Layout.cornerRadius))
@@ -127,6 +183,22 @@ struct MedicineFormView: View {
                     style: StrokeStyle(lineWidth: Layout.borderWidth,
                                        dash: viewModel.photo == nil ? Layout.dash : [])
                 )
+        }
+        .overlay(alignment: .topTrailing) {
+            if let boxCheck = viewModel.boxCheck {
+                BoxCheckBadge(check: boxCheck)
+                    .padding(Layout.badgePadding)
+                    .transition(.scale.combined(with: .opacity))
+            }
+        }
+        .animation(.default, value: viewModel.boxCheck)
+        // A buzz as well as the colour, so the result is felt too.
+        .sensoryFeedback(trigger: viewModel.boxCheck) { _, check in
+            switch check {
+            case .matches: .success
+            case .doesNotMatch: .error
+            case .checking, nil: nil
+            }
         }
     }
 
@@ -185,6 +257,7 @@ struct MedicineFormView: View {
                 }
                 .pickerStyle(.wheel)
             }
+            .needsReview(viewModel.needsReview.contains(.pillCount))
         }
     }
 
@@ -205,6 +278,7 @@ struct MedicineFormView: View {
                     Text("How often", comment: "Form row: how often to take the medicine")
                 }
             }
+            .needsReview(viewModel.needsReview.contains(.frequency))
             RowDivider()
             WheelRow(systemImage: "calendar",
                      title: Text("How long", comment: "Form row: length of the course"),
@@ -228,6 +302,7 @@ struct MedicineFormView: View {
                 }
                 .pickerStyle(.wheel)
             }
+            .needsReview(viewModel.needsReview.contains(.courseDuration))
         }
     }
 
@@ -235,7 +310,7 @@ struct MedicineFormView: View {
         Button {
             Task {
                 if await viewModel.save(in: modelContext) {
-                    dismiss()
+                    if let onSaved { onSaved() } else { dismiss() }
                 }
             }
         } label: {
@@ -253,6 +328,15 @@ struct MedicineFormView: View {
     }
 
     // MARK: Helpers
+
+    private var title: Text {
+        if let position {
+            Text("Medicine \(position.number) of \(position.total)",
+                 comment: "Form title when adding several medicines from a prescription, e.g. Medicine 1 of 2")
+        } else {
+            Text("New medicine", comment: "Title of the add medicine screen")
+        }
+    }
 
     /// Groups shown as separate sections in the "How often" menu.
     private static let frequencyGroups: [[Frequency]] = [
@@ -288,7 +372,11 @@ private enum Layout {
     static let cameraIconSize: CGFloat = 44
     static let iconWidth: CGFloat = 24
     static let minimumTapSize: CGFloat = 44
-    static let wheelWidth: CGFloat = 260}
+    static let wheelWidth: CGFloat = 260
+    static let bannerLineSpacing: CGFloat = 4
+    static let badgePadding: CGFloat = 8
+    static let badgeSize: CGFloat = 40
+}
 
 // MARK: - Components
 
@@ -301,7 +389,52 @@ private struct Card<Content: View>: View {
             content
         }
         .padding(.horizontal, Layout.cardPadding)
-        .background(Color(.surface), in: .rect(cornerRadius: Layout.cornerRadius))
+        .background(Color(.surface))
+        // Clips the yellow "check this" rows to the card's rounded corners.
+        .clipShape(.rect(cornerRadius: Layout.cornerRadius))
+    }
+}
+
+private extension View {
+    /// Yellow row background for a value read from a prescription that the user should check.
+    /// Spans the full card width (the card's side padding is added back inside the highlight).
+    func needsReview(_ isOn: Bool) -> some View {
+        padding(.horizontal, Layout.cardPadding)
+            .background(isOn ? Color(.bannerBackground) : .clear)
+            .padding(.horizontal, -Layout.cardPadding)
+            .animation(.default, value: isOn)
+    }
+}
+
+/// Green ✓ when the box photo shows the medicine name, red ✗ when it doesn't.
+private struct BoxCheckBadge: View {
+    let check: MedicineFormViewModel.BoxCheck
+
+    var body: some View {
+        Group {
+            switch check {
+            case .checking:
+                ProgressView()
+                    .frame(width: Layout.badgeSize, height: Layout.badgeSize)
+                    .background(.white, in: .circle)
+                    .accessibilityLabel(Text("Checking the box…",
+                                             comment: "Accessibility label while the box photo is compared with the medicine name"))
+            case .matches:
+                Image(systemName: "checkmark.circle.fill")
+                    .resizable()
+                    .foregroundStyle(.white, .green)
+                    .accessibilityLabel(Text("The box matches the medicine name",
+                                             comment: "Accessibility label for the green check on the box photo"))
+            case .doesNotMatch:
+                Image(systemName: "xmark.circle.fill")
+                    .resizable()
+                    .foregroundStyle(.white, .red)
+                    .accessibilityLabel(Text("The box doesn't match the medicine name",
+                                             comment: "Accessibility label for the red cross on the box photo"))
+            }
+        }
+        .frame(width: Layout.badgeSize, height: Layout.badgeSize)
+        .shadow(radius: 2)
     }
 }
 
@@ -426,6 +559,17 @@ private struct ValueLabel: View {
 #Preview("English") {
     MedicineFormView()
         .modelContainer(for: Medication.self, inMemory: true)
+}
+
+#Preview("From prescription") {
+    MedicineFormView(
+        prescriptionItem: PrescriptionParser.item(
+            medication: "isotretinoin 20 mg capsule, roaccutane, blister pack",
+            instructions: "20 mg, daily, Oral for 60 Day as needed"
+        ),
+        position: MedicineFormView.Position(number: 1, total: 2)
+    )
+    .modelContainer(for: Medication.self, inMemory: true)
 }
 
 #Preview("Arabic (RTL)") {

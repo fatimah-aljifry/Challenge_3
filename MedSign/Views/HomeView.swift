@@ -8,6 +8,7 @@
 import Charts
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
@@ -75,6 +76,16 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $viewModel.isMedicineFormPresented) {
             MedicineFormView()
         }
+        // Prescription → Files picker → "Reading…" → pre-filled form per medicine.
+        .fileImporter(isPresented: $viewModel.isPrescriptionPickerPresented, allowedContentTypes: [.pdf]) { result in
+            viewModel.prescriptionPicked(result)
+        }
+        .fullScreenCover(item: $viewModel.prescriptionRequest) { request in
+            PrescriptionFlowView(fileURL: request.fileURL)
+        }
+        .onOpenURL { url in
+            viewModel.fileOpened(url)
+        }
         // Roll over to the new day when the app comes back, or when the clock passes midnight.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refreshDate() }
@@ -82,6 +93,12 @@ struct HomeView: View {
         // Re-books the alarms on launch and whenever a medicine is added or a dose is checked off / undone.
         .task(id: viewModel.alarmSyncKey(for: medications)) {
             await viewModel.updateAlarms(for: medications)
+        }
+        // A finished medicine disappears 24 hours after its last dose, even with the app open.
+        .task(id: viewModel.nextRowRemoval(for: medications)) {
+            guard let removal = viewModel.nextRowRemoval(for: medications) else { return }
+            guard (try? await Task.sleep(for: .seconds(removal.timeIntervalSinceNow))) != nil else { return }
+            viewModel.refreshDate()
         }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIApplication.significantTimeChangeNotification) {
@@ -103,6 +120,7 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: Layout.rowSpacing)
+            LanguageSwitch()
             SignVideoButton()
         }
     }
@@ -195,6 +213,8 @@ struct HomeView: View {
 /// Spacing and sizes for this screen (4-point grid).
 private enum Layout {
     static let screenPadding: CGFloat = 20
+    /// Finished rows are faded to this.
+    static let doneOpacity: Double = 0.45
     static let sectionSpacing: CGFloat = 24
     static let headerSpacing: CGFloat = 4
     static let bottomPadding: CGFloat = 8
@@ -282,8 +302,6 @@ private struct MedicineRow: View {
     /// Tapping the circle / pie checks off the next due dose.
     let onStatusTap: () -> Void
 
-    private var isComplete: Bool { row.status == .complete }
-
     var body: some View {
         HStack(spacing: Layout.rowSpacing) {
             MedicinePhoto(thumbnailData: row.medication.thumbnailData)
@@ -291,17 +309,20 @@ private struct MedicineRow: View {
                 TimingTag(timing: row.medication.mealTiming)
                 PillCountTag(count: row.medication.pillCount)
             }
-            // A finished medicine fades to grey so the due ones stand out.
-            .grayscale(isComplete ? 1 : 0)
-            .opacity(isComplete ? 0.6 : 1)
             Spacer(minLength: 0)
             StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap)
         }
         .padding(.vertical, Layout.rowVerticalPadding)
+        // Done for today: greyed out (it's also moved to the bottom of the list).
+        .grayscale(isDone ? 1 : 0)
+        .opacity(isDone ? Layout.doneOpacity : 1)
+        .animation(.default, value: isDone)
         // Keeps the status button its own VoiceOver element so it can be activated.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(row.medication.name))
     }
+
+    private var isDone: Bool { row.status == .complete }
 }
 
 private struct MedicinePhoto: View {
@@ -504,12 +525,19 @@ private enum HomePreviewData {
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = container.mainContext
+        /// A plain coloured square standing in for a box photo.
+        func photo(_ color: UIColor) -> Data {
+            UIGraphicsImageRenderer(size: CGSize(width: 120, height: 120)).jpegData(withCompressionQuality: 0.8) {
+                color.setFill()
+                $0.fill(CGRect(x: 0, y: 0, width: 120, height: 120))
+            }
+        }
         func add(_ name: String, _ frequency: Frequency, _ timing: MealTiming, pills: Int,
-                 hour: Int, taken: [Int?]) {
+                 hour: Int, taken: [Int?], photo: Data = Data()) {
             let medication = Medication(
                 name: name, strength: "", mealTiming: timing, pillCount: PillCount(halves: pills * 2),
                 frequency: frequency, firstDoseMinute: hour * 60, courseDuration: .standard,
-                photoData: Data(), thumbnailData: Data()
+                photoData: photo, thumbnailData: photo
             )
             context.insert(medication)
             for slot in taken {
@@ -518,8 +546,8 @@ private enum HomePreviewData {
         }
         // Inserted out of order on purpose; Home lists them by time: 7, 8, 13, 22, then as needed.
         add("Melatonin", .onceDaily, .beforeSleep, pills: 3, hour: 22, taken: [])
-        add("Amoxicillin", .onceDaily, .afterMeal, pills: 1, hour: 13, taken: [])
-        add("Omeprazole", .threeTimesDaily, .emptyStomach, pills: 2, hour: 7, taken: [0])
+        add("Amoxicillin", .onceDaily, .afterMeal, pills: 1, hour: 13, taken: [], photo: photo(.systemOrange))
+        add("Omeprazole", .threeTimesDaily, .emptyStomach, pills: 2, hour: 7, taken: [0], photo: photo(.systemTeal))
         add("Paracetamol", .onceDaily, .afterMeal, pills: 2, hour: 8, taken: [0])
         add("Ibuprofen", .asNeeded, .afterMeal, pills: 1, hour: 8, taken: [nil])
         return container

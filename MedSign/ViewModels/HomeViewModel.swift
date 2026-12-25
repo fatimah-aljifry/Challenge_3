@@ -17,7 +17,7 @@ final class HomeViewModel {
         case pending(total: Int)
         /// Several doses a day, some taken (drawn as a pie).
         case partial(taken: Int, total: Int)
-        /// Every dose taken today — the row turns grey and moves to the bottom.
+        /// Every dose taken today — the row is greyed out at the bottom of the list.
         case complete
         /// No schedule; shows how many times it was taken today.
         case asNeeded(takenToday: Int)
@@ -63,8 +63,17 @@ final class HomeViewModel {
 
     // MARK: Navigation (Home → Add – Choose sheet → New medicine form)
 
+    /// Opens the prescription flow for a picked or shared PDF.
+    struct PrescriptionRequest: Identifiable {
+        let id = UUID()
+        let fileURL: URL
+    }
+
     var isAddSheetPresented = false
     var isMedicineFormPresented = false
+    /// Prescription goes straight to the Files picker.
+    var isPrescriptionPickerPresented = false
+    var prescriptionRequest: PrescriptionRequest?
     /// The option picked in the sheet; opened once the sheet has finished closing.
     private var pendingSource: AddSource?
 
@@ -78,12 +87,31 @@ final class HomeViewModel {
 
     // MARK: Derived
 
-    /// Today's medicines in time order (by the time they're taken); "as needed" and then finished ones last.
+    /// Today's medicines: still-due ones in time order, then "as needed", then finished ones greyed out.
+    /// - The count starts again every day, so a medicine finished today is due again tomorrow.
+    /// - When the course ends, the medicine stays (greyed) for 24 hours after its last dose, then disappears.
+    /// With nothing left, Home shows the "no medicines" page.
     func rows(for medications: [Medication]) -> [Row] {
         medications
-            .filter { $0.isActive(on: today, calendar: calendar) }
-            .map(makeRow)
-            .sorted(by: Self.isOrderedBefore)
+            .compactMap { medication in
+                if medication.isActive(on: today, calendar: calendar) {
+                    return makeRow(for: medication)
+                }
+                return finishedRow(for: medication)
+            }
+            .sorted { Self.isOrderedBefore($0, $1) }
+    }
+
+    /// How long a medicine whose course has ended stays on Home after its last dose.
+    static let finishedRowDuration: TimeInterval = 24 * 60 * 60
+
+    /// When the next finished medicine should disappear, so Home can refresh right then.
+    func nextRowRemoval(for medications: [Medication]) -> Date? {
+        medications
+            .filter { !$0.isActive(on: today, calendar: calendar) }
+            .compactMap { $0.lastTakenAt?.addingTimeInterval(Self.finishedRowDuration) }
+            .filter { $0 > today }
+            .min()
     }
 
     func progress(for medications: [Medication]) -> Progress {
@@ -158,8 +186,24 @@ final class HomeViewModel {
         defer { pendingSource = nil }
         switch pendingSource {
         case .pharmacist: isMedicineFormPresented = true
-        case .prescription, nil: break // Prescription scan isn't built yet.
+        case .prescription: isPrescriptionPickerPresented = true
+        case nil: break
         }
+    }
+
+    /// A PDF was picked in Files (cancelling the picker does nothing).
+    func prescriptionPicked(_ result: Result<URL, any Error>) {
+        switch result {
+        case .success(let url): prescriptionRequest = PrescriptionRequest(fileURL: url)
+        case .failure(let error): errorMessage = error.localizedDescription
+        }
+    }
+
+    /// A PDF was shared to MedSign ("Open in MedSign" from Files, WhatsApp, Mail…).
+    func fileOpened(_ url: URL) {
+        guard url.pathExtension.lowercased() == "pdf" else { return }
+        isAddSheetPresented = false
+        prescriptionRequest = PrescriptionRequest(fileURL: url)
     }
 
     // MARK: Private
@@ -190,8 +234,16 @@ final class HomeViewModel {
         return Row(medication: medication, status: status, doses: doses)
     }
 
-    /// Still-due medicines by their time of day (first dose), then "as needed",
-    /// then finished ones (greyed) at the bottom, also by time.
+    /// A medicine whose course has ended, shown as done for 24 hours after its last dose.
+    private func finishedRow(for medication: Medication) -> Row? {
+        guard let lastTakenAt = medication.lastTakenAt,
+              today.timeIntervalSince(lastTakenAt) < Self.finishedRowDuration,
+              let lastDay = medication.doseLogs.map(\.day).max() else { return nil }
+        return Row(medication: medication, status: .complete,
+                   doses: medication.scheduledDoses(on: lastDay, calendar: calendar))
+    }
+
+    /// Still-due medicines by their time of day (first dose), then "as needed", also by time.
     private static func isOrderedBefore(_ lhs: Row, _ rhs: Row) -> Bool {
         let lhsRank = rank(of: lhs.status)
         let rhsRank = rank(of: rhs.status)

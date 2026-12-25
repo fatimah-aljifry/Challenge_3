@@ -67,3 +67,4 @@ nonisolated enum Frequency: String, Codable, CaseIterable, Identifiable, Sendabl
         }
     }
 }
+

@@ -459,6 +459,30 @@
         }
       }
     },
+    "Checking the box…" : {
+      "comment" : "Accessibility label while the box photo is compared with the medicine name",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "جارٍ التحقق من العلبة…"
+          }
+        }
+      }
+    },
+    "Choose PDF" : {
+      "comment" : "Prescription option: pick the Wasfaty PDF file",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اختيار ملف PDF"
+          }
+        }
+      }
+    },
+    "Day" : {},
     "Days" : {
       "comment" : "How long unit switch",
       "localizations" : {
@@ -670,6 +694,17 @@
         }
       }
     },
+    "Language" : {
+      "comment" : "Accessibility label for the EN | ع language switch",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اللغة"
+          }
+        }
+      }
+    },
     "Log a dose" : {
       "comment" : "Button that records taking an as-needed medicine",
       "extractionState" : "stale",
@@ -678,6 +713,16 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "تسجيل جرعة"
+          }
+        }
+      }
+    },
+    "Mark dose taken" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل أخذ الجرعة"
           }
         }
       }
@@ -705,6 +750,24 @@
         }
       }
     },
+    "Medicine" : {},
+    "Medicine %lld of %lld" : {
+      "comment" : "Form title when adding several medicines from a prescription, e.g. Medicine 1 of 2",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الدواء %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Medicine %1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "Medicine name" : {
       "comment" : "Placeholder for the medicine name field",
       "localizations" : {
@@ -712,17 +775,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "اسم الدواء"
-          }
-        }
-      }
-    },
-    "Medicine reminder" : {
-      "comment" : "Lock Screen title while a reminder is snoozed",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "تذكير بالدواء"
           }
         }
       }
@@ -808,6 +860,17 @@
         }
       }
     },
+    "No medicines were found. Try again, or add the medicine with your pharmacist." : {
+      "comment" : "Error when no medicine table is found in the prescription",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "لم يتم العثور على أدوية. حاول مرة أخرى، أو أضف الدواء مع الصيدلي."
+          }
+        }
+      }
+    },
     "No medicines yet" : {
       "comment" : "Home empty state title",
       "extractionState" : "stale",
@@ -852,6 +915,28 @@
         }
       }
     },
+    "Please check before saving." : {
+      "comment" : "Banner on a form pre-filled from a prescription, under the prescription's instructions",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "يرجى المراجعة قبل الحفظ."
+          }
+        }
+      }
+    },
+    "Please check the yellow fields." : {
+      "comment" : "Banner on a form pre-filled from a prescription with uncertain fields",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "يرجى مراجعة الحقول الصفراء."
+          }
+        }
+      }
+    },
     "Prescription" : {
       "comment" : "Add medicine option: scan a prescription",
       "localizations" : {
@@ -863,17 +948,28 @@
         }
       }
     },
-    "Remind me later" : {
-      "comment" : "Alarm button: ring again in 10 minutes",
+    "Reading your prescription…" : {
+      "comment" : "Shown while the prescription is being read",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "machine_translated",
-            "value" : "ذكّرني لاحقًا"
+            "value" : "جارٍ قراءة وصفتك الطبية…"
           }
         }
       }
     },
+    "Remind me again" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ذكّرني مرة أخرى"
+          }
+        }
+      }
+    },
+    "Reminder" : {},
     "Retake the medicine box photo" : {
       "comment" : "Accessibility label for the camera box with a photo",
       "localizations" : {
@@ -953,6 +1049,17 @@
         }
       }
     },
+    "Switches between English and Arabic" : {
+      "comment" : "Accessibility hint for the language switch",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يبدّل بين الإنجليزية والعربية"
+          }
+        }
+      }
+    },
     "Take a photo of the medicine box" : {
       "comment" : "Accessibility label for the empty camera box",
       "localizations" : {
@@ -960,6 +1067,39 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "التقاط صورة لعلبة الدواء"
+          }
+        }
+      }
+    },
+    "Taken" : {
+      "comment" : "Alarm button: marks the dose as taken",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم الأخذ"
+          }
+        }
+      }
+    },
+    "The box doesn't match the medicine name" : {
+      "comment" : "Accessibility label for the red cross on the box photo",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العلبة لا تطابق اسم الدواء"
+          }
+        }
+      }
+    },
+    "The box matches the medicine name" : {
+      "comment" : "Accessibility label for the green check on the box photo",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "العلبة تطابق اسم الدواء"
           }
         }
       }
@@ -982,6 +1122,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "تعذَّر حفظ الصورة. يرجى التقاطها مرة أخرى."
+          }
+        }
+      }
+    },
+    "This file couldn't be opened. Please choose the prescription PDF." : {
+      "comment" : "Error when the chosen prescription file can't be read",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تعذّر فتح هذا الملف. يرجى اختيار ملف PDF للوصفة الطبية."
           }
         }
       }
@@ -1072,6 +1223,18 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "وحدات"
+          }
+        }
+      }
+    },
+    "Wasfaty prescription file" : {
+      "comment" : "Subtitle of the Choose PDF option",
+      "extractionState" : "stale",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ملف وصفة وصفتي"
           }
         }
       }

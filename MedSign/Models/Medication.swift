@@ -100,6 +100,11 @@ extension Medication {
         scheduledDoses(on: date, calendar: calendar).first { !$0.isTaken }
     }
 
+    /// When the most recent dose was taken (`nil` if never).
+    var lastTakenAt: Date? {
+        doseLogs.map(\.takenAt).max()
+    }
+
     /// Records a dose as taken. Pass `slotIndex: nil` for an "as needed" dose.
     /// Called when the user checks a dose off on Home (and later from the widget).
     @discardableResult
