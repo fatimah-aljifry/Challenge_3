@@ -4,7 +4,7 @@
 //
 //  Service: checks that the photographed medicine box shows the medicine's name.
 //
-//  1. Read the words on the box photo on-device (Vision).
+//  1. Read the words on the box photo on-device (Vision), in Arabic and English.
 //  2. Compare them with the main word of the name ("Roaccutane 20 mg" → "roaccutane").
 //     Small reading mistakes are allowed (one wrong letter, two for long names).
 //
@@ -16,11 +16,21 @@ import Vision
 
 nonisolated enum BoxLabelChecker {
     /// All text lines found on the box photo.
+    /// Read twice, Arabic first and English first: with English first, Vision misreads Arabic letters
+    /// as Latin ones ("ملجم" → "palo"), and the other way round can happen for English boxes.
     @concurrent
     static func text(on image: CGImage, orientation: CGImagePropertyOrientation) async throws -> [String] {
+        async let arabicFirst = lines(on: image, orientation: orientation, languages: ["ar", "en"])
+        async let englishFirst = lines(on: image, orientation: orientation, languages: ["en", "ar"])
+        return try await arabicFirst + englishFirst
+    }
+
+    @concurrent
+    private static func lines(on image: CGImage, orientation: CGImagePropertyOrientation,
+                              languages: [String]) async throws -> [String] {
         var request = RecognizeTextRequest()
         request.recognitionLevel = .accurate
-        request.recognitionLanguages = [Locale.Language(identifier: "en"), Locale.Language(identifier: "ar")]
+        request.recognitionLanguages = languages.map { Locale.Language(identifier: $0) }
         let observations = try await request.perform(on: image, orientation: orientation)
         return observations.compactMap { $0.topCandidates(1).first?.string }
     }
@@ -45,9 +55,13 @@ nonisolated enum BoxLabelChecker {
         return words(in: name).filter { $0.count >= 3 && !ignored.contains($0) && !$0.contains(where: \.isNumber) }
     }
 
-    /// Lowercased words without accents or Arabic diacritics.
+    /// Lowercased words without accents or Arabic diacritics, with Arabic letters that are
+    /// often written either way made the same: أ إ آ → ا, ة → ه, ى → ي.
     private static func words(in text: String) -> [String] {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let arabicVariants: [Character: Character] = ["أ": "ا", "إ": "ا", "آ": "ا", "ة": "ه", "ى": "ي"]
+        let folded = String(text.map { arabicVariants[$0] ?? $0 })
+            .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        return folded
             .split { !$0.isLetter && !$0.isNumber }
             .map(String.init)
     }

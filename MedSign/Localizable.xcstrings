@@ -915,28 +915,6 @@
         }
       }
     },
-    "Please check before saving." : {
-      "comment" : "Banner on a form pre-filled from a prescription, under the prescription's instructions",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "يرجى المراجعة قبل الحفظ."
-          }
-        }
-      }
-    },
-    "Please check the yellow fields." : {
-      "comment" : "Banner on a form pre-filled from a prescription with uncertain fields",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "يرجى مراجعة الحقول الصفراء."
-          }
-        }
-      }
-    },
     "Prescription" : {
       "comment" : "Add medicine option: scan a prescription",
       "localizations" : {

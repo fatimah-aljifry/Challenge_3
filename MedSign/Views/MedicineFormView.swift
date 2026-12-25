@@ -40,9 +40,8 @@ struct MedicineFormView: View {
         NavigationStack {
             // Fixed layout — the whole form fits on one screen, so there's no scrolling.
             VStack(spacing: Layout.sectionSpacing) {
-                if viewModel.isFromPrescription {
-                    prescriptionBanner
-                } else {
+                // The pharmacist note only; a form from a prescription has no banner.
+                if !viewModel.isFromPrescription {
                     pharmacistBanner
                 }
                 cameraBox
@@ -107,35 +106,6 @@ struct MedicineFormView: View {
                  comment: "Banner the patient shows to the pharmacist")
                 .font(.footnote.weight(.medium))
                 .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(Layout.cardPadding)
-        .background(Color(.bannerBackground), in: .rect(cornerRadius: Layout.cornerRadius))
-        .accessibilityElement(children: .combine)
-    }
-
-    /// From a prescription: what it said, and a note to check the yellow fields.
-    private var prescriptionBanner: some View {
-        HStack(alignment: .firstTextBaseline, spacing: Layout.rowSpacing) {
-            Image(systemName: "doc.text.magnifyingglass")
-                .font(.body)
-                .foregroundStyle(Color(.bannerIcon))
-                .frame(width: Layout.iconWidth)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Layout.bannerLineSpacing) {
-                if let instructions = viewModel.prescriptionInstructions, !instructions.isEmpty {
-                    Text(verbatim: "“\(instructions)”")
-                        .font(.footnote.weight(.semibold))
-                        .lineLimit(2)
-                }
-                (viewModel.needsReview.isEmpty
-                    ? Text("Please check before saving.",
-                           comment: "Banner on a form pre-filled from a prescription, under the prescription's instructions")
-                    : Text("Please check the yellow fields.",
-                           comment: "Banner on a form pre-filled from a prescription with uncertain fields"))
-                    .font(.footnote)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(Layout.cardPadding)
         .background(Color(.bannerBackground), in: .rect(cornerRadius: Layout.cornerRadius))
@@ -373,7 +343,6 @@ private enum Layout {
     static let iconWidth: CGFloat = 24
     static let minimumTapSize: CGFloat = 44
     static let wheelWidth: CGFloat = 260
-    static let bannerLineSpacing: CGFloat = 4
     static let badgePadding: CGFloat = 8
     static let badgeSize: CGFloat = 40
 }
