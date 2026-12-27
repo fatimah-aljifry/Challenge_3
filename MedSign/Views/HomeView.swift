@@ -119,6 +119,11 @@ struct HomeView: View {
         .onOpenURL { url in
             viewModel.fileOpened(url)
         }
+        // Flow: Home → tap a medicine → Medicine profile sheet.
+        .sheet(item: $viewModel.selectedMedication) { medication in
+            MedicineProfileView(medication: medication)
+                .presentationDragIndicator(.visible)
+        }
         // Roll over to the new day when the app comes back, or when the clock passes midnight.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refreshDate() }
@@ -179,6 +184,12 @@ struct HomeView: View {
                 onStatusTap: { viewModel.statusTapped(row, in: modelContext) },
                 onPhotoTap: { viewModel.photoTapped(row) }
             )
+            // Tap the row → its profile. The photo and the dose circle keep their own taps.
+            .contentShape(.rect)
+            .onTapGesture { viewModel.medicineTapped(row.medication) }
+            .accessibilityAction(named: Text("Show details", comment: "Accessibility action that opens a medicine's profile")) {
+                viewModel.medicineTapped(row.medication)
+            }
             .listRowInsets(Layout.listRowInsets)
             .listRowSeparator(.hidden, edges: .top)
             .listRowSeparator(row.id == rows.last?.id ? .hidden : .visible, edges: .bottom)
