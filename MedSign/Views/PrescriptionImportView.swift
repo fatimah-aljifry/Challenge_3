@@ -37,7 +37,6 @@ private enum Layout {
 struct MyMedicinesScreen: View {
     @Binding var isAddPresented: Bool
     var date: Date = .now
-    var onSignLanguage: () -> Void = {}
     var onPharmacist: () -> Void = {}
     var onPrescription: () -> Void = {}
 
@@ -58,7 +57,7 @@ struct MyMedicinesScreen: View {
         }
     }
 
-    /// Same header as Home: date, title and the sign language button.
+    /// Same header as Home: date and title.
     private var header: some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: Layout.headerSpacing) {
@@ -70,7 +69,6 @@ struct MyMedicinesScreen: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: Layout.rowSpacing)
-            SignVideoButton { onSignLanguage() }
         }
     }
 

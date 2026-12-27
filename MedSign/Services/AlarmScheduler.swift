@@ -97,9 +97,11 @@ final class AlarmScheduler {
         var untaken: [Alarm.ID: (Medication, ScheduledDose)] = [:]
         var stillNeededReminders = Set<Alarm.ID>()
         let today = calendar.startOfDay(for: now)
-        for dayOffset in -1...daysAhead {
-            guard let day = calendar.date(byAdding: .day, value: dayOffset, to: today) else { continue }
-            for medication in medications {
+        for medication in medications {
+            // At least a week ahead for "once a week", so its next dose always has an alarm.
+            let lastDay = max(daysAhead, medication.frequency.daysBetweenDoseDays)
+            for dayOffset in -1...lastDay {
+                guard let day = calendar.date(byAdding: .day, value: dayOffset, to: today) else { continue }
                 for dose in medication.scheduledDoses(on: day, calendar: calendar) where !dose.isTaken {
                     untaken[alarmID(for: dose)] = (medication, dose)
                     stillNeededReminders.formUnion(Self.reminderIDs(for: dose))

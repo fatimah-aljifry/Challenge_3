@@ -98,6 +98,10 @@ nonisolated enum PrescriptionParser {
             }
         }
         let rules: [(Frequency, [String])] = [
+            // Before the daily words, since "once a week" also contains "once".
+            (.onceWeekly, ["once a week", "once weekly", "weekly", "every week", "every 7 days", "q week", "qwk",
+                           "مرة في الأسبوع", "مرة في الاسبوع", "مرة أسبوعيا", "مرة اسبوعيا", "أسبوعيا", "اسبوعيا",
+                           "أسبوعياً", "اسبوعياً", "كل أسبوع", "كل اسبوع"]),
             (.fourTimesDaily, ["four times", "qid", "q.i.d", "أربع مرات", "اربع مرات"]),
             (.threeTimesDaily, ["three times", "tid", "t.i.d", "ثلاث مرات"]),
             (.twiceDaily, ["twice", "two times", "bid", "b.i.d", "مرتين"]),
@@ -155,7 +159,8 @@ nonisolated enum PrescriptionParser {
         }
         let unit = match[2]
         let range = CourseDuration.valueRange
-        if unit.hasPrefix("week") || unit.contains("سب") {
+        // أسبوع / اسبوع (week) and أسابيع / اسابيع (weeks).
+        if unit.hasPrefix("week") || unit.contains("سبوع") || unit.contains("سابيع") {
             return (CourseDuration(value: value, unit: .weeks), range.contains(value))
         }
         if unit.hasPrefix("month") || unit.contains("شهر") {

@@ -17,10 +17,10 @@ final class HomeViewModel {
         case pending(total: Int)
         /// Several doses a day, some taken (drawn as a pie).
         case partial(taken: Int, total: Int)
-        /// Every dose taken today — the row is greyed out at the bottom of the list.
-        case complete
         /// No schedule; shows how many times it was taken today.
         case asNeeded(takenToday: Int)
+        /// No dose today ("once a week"); shows the day of the next dose.
+        case upcoming(Date)
     }
 
     struct Row: Identifiable {
@@ -89,33 +89,20 @@ final class HomeViewModel {
 
     // MARK: Derived
 
-    /// Today's medicines: still-due ones in time order, then "as needed", then finished ones greyed out.
+    /// Today's medicines that still need something: due ones in time order, then "as needed",
+    /// then "once a week" ones waiting for their day.
+    /// - Once every dose of the day is taken, the medicine leaves Home (it's listed in History).
     /// - The count starts again every day, so a medicine finished today is due again tomorrow.
-    /// - When the course ends, the medicine stays (greyed) for 24 hours after its last dose, then disappears.
-    /// With nothing left, Home shows the "no medicines" page.
+    /// With nothing left, Home shows the empty page (the medicine jar).
     func rows(for medications: [Medication]) -> [Row] {
         medications
             .compactMap { medication in
                 // In its course today, or a late-night dose from its last day is due today.
-                if medication.isActive(on: today, calendar: calendar)
-                    || !medication.doses(dueOn: today, calendar: calendar).isEmpty {
-                    return makeRow(for: medication)
-                }
-                return finishedRow(for: medication)
+                guard medication.isActive(on: today, calendar: calendar)
+                    || !medication.doses(dueOn: today, calendar: calendar).isEmpty else { return nil }
+                return makeRow(for: medication)
             }
             .sorted { Self.isOrderedBefore($0, $1) }
-    }
-
-    /// How long a medicine whose course has ended stays on Home after its last dose.
-    static let finishedRowDuration: TimeInterval = 24 * 60 * 60
-
-    /// When the next finished medicine should disappear, so Home can refresh right then.
-    func nextRowRemoval(for medications: [Medication]) -> Date? {
-        medications
-            .filter { !$0.isActive(on: today, calendar: calendar) && $0.doses(dueOn: today, calendar: calendar).isEmpty }
-            .compactMap { $0.lastTakenAt?.addingTimeInterval(Self.finishedRowDuration) }
-            .filter { $0 > today }
-            .min()
     }
 
     func progress(for medications: [Medication]) -> Progress {
@@ -170,23 +157,12 @@ final class HomeViewModel {
         save(context)
     }
 
-    // MARK: Mark as not taken (tap the grey ✓)
+    // MARK: History
 
-    /// The row whose ✓ was tapped, waiting for "Mark as not taken" to be confirmed.
-    var rowToUntake: Row?
+    var isHistoryPresented = false
 
-    func checkTapped(_ row: Row) {
-        rowToUntake = row
-    }
-
-    /// Removes the last dose taken for the row; its alarm comes back if the time is still ahead.
-    func untakeConfirmed(in context: ModelContext) {
-        guard let row = rowToUntake else { return }
-        rowToUntake = nil
-        guard let log = row.medication.latestLog(among: row.doses, calendar: calendar) else { return }
-        if pendingUndo?.log === log { pendingUndo = nil }
-        context.delete(log)
-        save(context)
+    func historyTapped() {
+        isHistoryPresented = true
     }
 
     // MARK: Delete (swipe)
@@ -271,28 +247,24 @@ final class HomeViewModel {
         }
     }
 
-    private func makeRow(for medication: Medication) -> Row {
+    private func makeRow(for medication: Medication) -> Row? {
         guard medication.frequency.isScheduled else {
             let count = medication.asNeededDoseCount(on: today, calendar: calendar)
             return Row(medication: medication, status: .asNeeded(takenToday: count), doses: [])
         }
         let doses = medication.doses(dueOn: today, calendar: calendar)
-        let taken = doses.filter(\.isTaken).count
-        let status: DoseStatus = switch taken {
-        case doses.count: .complete
-        case 0: .pending(total: doses.count)
-        default: .partial(taken: taken, total: doses.count)
+        // No dose today ("once a week"): show the next dose day; nothing if the course has none left.
+        guard !doses.isEmpty else {
+            return medication.nextDoseDay(after: today, calendar: calendar)
+                .map { Row(medication: medication, status: .upcoming($0), doses: []) }
         }
+        let taken = doses.filter(\.isTaken).count
+        // Every dose taken today: off Home, into History.
+        guard taken < doses.count else { return nil }
+        let status: DoseStatus = taken == 0
+            ? .pending(total: doses.count)
+            : .partial(taken: taken, total: doses.count)
         return Row(medication: medication, status: status, doses: doses)
-    }
-
-    /// A medicine whose course has ended, shown as done for 24 hours after its last dose.
-    private func finishedRow(for medication: Medication) -> Row? {
-        guard let lastTakenAt = medication.lastTakenAt,
-              today.timeIntervalSince(lastTakenAt) < Self.finishedRowDuration,
-              let lastDay = medication.doseLogs.map(\.day).max() else { return nil }
-        return Row(medication: medication, status: .complete,
-                   doses: medication.scheduledDoses(on: lastDay, calendar: calendar))
     }
 
     /// Still-due medicines by their time of day (first dose), then "as needed", also by time.
@@ -310,7 +282,7 @@ final class HomeViewModel {
         switch status {
         case .pending, .partial: 0
         case .asNeeded: 1
-        case .complete: 2
+        case .upcoming: 2
         }
     }
 }

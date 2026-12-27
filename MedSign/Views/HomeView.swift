@@ -88,24 +88,12 @@ struct HomeView: View {
                     : Text("\(medication.name) and its reminders will be removed.",
                            comment: "Message when deleting a medicine; the argument is its name")
             }
-            // Tap the grey ✓ → mark the last dose as not taken.
-            .alert(
-                Text("Mark as not taken?", comment: "Title when undoing a taken dose by tapping its check mark"),
-                isPresented: isConfirmingUntake
-            ) {
-                Button {
-                    viewModel.untakeConfirmed(in: modelContext)
-                } label: {
-                    Text("Not taken", comment: "Button that marks the last dose as not taken")
-                }
-                Button(role: .cancel) {}
-            } message: {
-                Text("The last dose you checked off will be removed.",
-                     comment: "Message when undoing a taken dose")
-            }
             .fullScreenCover(item: $viewModel.zoomedPhoto) { medication in
                 PhotoViewer(photoData: medication.photoData, name: medication.name)
                     .navigationTransition(.zoom(sourceID: medication.id, in: photoZoom))
+            }
+            .navigationDestination(isPresented: $viewModel.isHistoryPresented) {
+                HistoryView()
             }
         }
         // Flow: Home → "Add – Choose" sheet → Pharmacist → New medicine form.
@@ -140,12 +128,6 @@ struct HomeView: View {
         .task(id: "\(viewModel.alarmSyncKey(for: medications))|\(language.rawValue)") {
             await viewModel.updateAlarms(for: medications)
         }
-        // A finished medicine disappears 24 hours after its last dose, even with the app open.
-        .task(id: viewModel.nextRowRemoval(for: medications)) {
-            guard let removal = viewModel.nextRowRemoval(for: medications) else { return }
-            guard (try? await Task.sleep(for: .seconds(removal.timeIntervalSinceNow))) != nil else { return }
-            viewModel.refreshDate()
-        }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIApplication.significantTimeChangeNotification) {
                 viewModel.refreshDate()
@@ -166,8 +148,8 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: Layout.rowSpacing)
+            historyButton
             LanguageSwitch()
-            SignVideoButton()
         }
     }
 
@@ -195,7 +177,6 @@ struct HomeView: View {
                 row: row,
                 photoZoom: photoZoom,
                 onStatusTap: { viewModel.statusTapped(row, in: modelContext) },
-                onCheckTap: { viewModel.checkTapped(row) },
                 onPhotoTap: { viewModel.photoTapped(row) }
             )
             .listRowInsets(Layout.listRowInsets)
@@ -258,13 +239,6 @@ struct HomeView: View {
         )
     }
 
-    private var isConfirmingUntake: Binding<Bool> {
-        Binding(
-            get: { viewModel.rowToUntake != nil },
-            set: { if !$0 { viewModel.rowToUntake = nil } }
-        )
-    }
-
     private var addButton: some View {
         Button {
             viewModel.addMedicineTapped()
@@ -280,6 +254,26 @@ struct HomeView: View {
         .padding(.horizontal, Layout.screenPadding)
         .padding(.bottom, Layout.bottomPadding)
     }
+
+    /// Clock in the header: opens History (doses taken and missed, newest day first).
+    private var historyButton: some View {
+        Button {
+            viewModel.historyTapped()
+        } label: {
+            Label {
+                Text("History", comment: "History screen title, and the label of the button that opens it")
+            } icon: {
+                Image(systemName: "clock.arrow.circlepath")
+                    .font(.title3)
+                    .foregroundStyle(Color(.brandPrimary))
+                    // Same height as the EN | ع button beside it.
+                    .frame(minWidth: Layout.headerButtonHeight, minHeight: Layout.headerButtonHeight)
+            }
+            .labelStyle(.iconOnly)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+    }
 }
 
 // MARK: - Layout
@@ -288,8 +282,6 @@ struct HomeView: View {
 private enum Layout {
     static let screenPadding: CGFloat = 20
     static let listRowInsets = EdgeInsets(top: 0, leading: screenPadding, bottom: 0, trailing: screenPadding)
-    /// Finished rows are faded to this.
-    static let doneOpacity: Double = 0.45
     static let sectionSpacing: CGFloat = 24
     static let headerSpacing: CGFloat = 4
     static let bottomPadding: CGFloat = 8
@@ -310,6 +302,8 @@ private enum Layout {
     static let pieInset: CGFloat = 1.5
     static let maxPillIcons = 3
     static let minimumTapSize: CGFloat = 44
+    /// Content height of the header's glass buttons (matches LanguageSwitch).
+    static let headerButtonHeight: CGFloat = 32
     static let illustrationWidth: CGFloat = 300
     /// Extra tap area around the 36 pt status circle → 44 pt.
     static let tapAreaOutset: CGFloat = (minimumTapSize - statusSize) / 2
@@ -377,8 +371,6 @@ private struct MedicineRow: View {
     let photoZoom: Namespace.ID
     /// Tapping the circle / pie checks off the next due dose.
     let onStatusTap: () -> Void
-    /// Tapping the grey ✓ offers "Mark as not taken".
-    let onCheckTap: () -> Void
     /// Tapping the photo opens it full screen.
     let onPhotoTap: () -> Void
 
@@ -390,19 +382,13 @@ private struct MedicineRow: View {
                 PillCountTag(count: row.medication.pillCount)
             }
             Spacer(minLength: 0)
-            StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap, onCheckTap: onCheckTap)
+            StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap)
         }
         .padding(.vertical, Layout.rowVerticalPadding)
-        // Done for today: greyed out (it's also moved to the bottom of the list).
-        .grayscale(isDone ? 1 : 0)
-        .opacity(isDone ? Layout.doneOpacity : 1)
-        .animation(.default, value: isDone)
         // Keeps the status button its own VoiceOver element so it can be activated.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(row.medication.name))
     }
-
-    private var isDone: Bool { row.status == .complete }
 
     /// With a photo it's a button that zooms the photo open; without one, just the placeholder.
     @ViewBuilder private var photo: some View {
@@ -531,7 +517,6 @@ private struct StatusIndicator: View {
     let status: HomeViewModel.DoseStatus
     let doses: [ScheduledDose]
     let onTap: () -> Void
-    let onCheckTap: () -> Void
 
     var body: some View {
         switch status {
@@ -557,21 +542,13 @@ private struct StatusIndicator: View {
             .buttonStyle(.plain)
             .accessibilityLabel(statusLabel)
             .accessibilityHint(Text("Marks the next dose as taken", comment: "Accessibility hint for the dose circle"))
-        case .complete:
-            Button {
-                onCheckTap()
-            } label: {
-                Image(systemName: "checkmark.circle.fill")
-                    .resizable()
-                    .foregroundStyle(.white, Color(.systemGray2))
-                    .frame(width: Layout.statusSize, height: Layout.statusSize)
-                    .padding(Layout.tapAreaOutset)
-                    .contentShape(.circle)
-                    .padding(-Layout.tapAreaOutset)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(statusLabel)
-            .accessibilityHint(Text("Marks the last dose as not taken", comment: "Accessibility hint for the grey check mark"))
+        case .upcoming(let day):
+            // "Once a week" on a day without a dose: the weekday of the next one, e.g. "Thu".
+            Text(day, format: .dateTime.weekday(.abbreviated))
+                .font(.subheadline.weight(.medium))
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(Text("Next dose \(day.formatted(.dateTime.weekday(.wide)))",
+                                         comment: "Accessibility label for a weekly medicine's next dose day, e.g. Next dose Thursday"))
         case .asNeeded(let takenToday):
             // How many times it was taken today; nothing until the first dose.
             if takenToday > 0 {

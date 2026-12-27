@@ -78,7 +78,7 @@ extension Medication {
     /// The day's dose slots, each marked taken or not from `doseLogs`.
     /// Empty for "as needed" medicines and on days outside the course.
     func scheduledDoses(on date: Date, calendar: Calendar = .current) -> [ScheduledDose] {
-        guard isActive(on: date, calendar: calendar) else { return [] }
+        guard isActive(on: date, calendar: calendar), isDoseDay(date, calendar: calendar) else { return [] }
         let day = calendar.startOfDay(for: date)
         let taken = takenSlots(on: day, calendar: calendar)
         return frequency.doseOffsetsInMinutes.enumerated().compactMap { index, offset in
@@ -88,6 +88,27 @@ extension Medication {
             return ScheduledDose(medicationID: id, day: day, slotIndex: index, time: time,
                                  isTaken: taken.contains(index))
         }
+    }
+
+    /// Every day for daily schedules; for "once a week", the start day and every 7 days after it.
+    func isDoseDay(_ date: Date, calendar: Calendar = .current) -> Bool {
+        let step = frequency.daysBetweenDoseDays
+        guard step > 1 else { return true }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate),
+                                           to: calendar.startOfDay(for: date)).day ?? 0
+        return days >= 0 && days % step == 0
+    }
+
+    /// The next day with a dose after `date`, within the course (`nil` if none is left).
+    func nextDoseDay(after date: Date, calendar: Calendar = .current) -> Date? {
+        let start = calendar.startOfDay(for: date)
+        for offset in 1...frequency.daysBetweenDoseDays {
+            if let day = calendar.date(byAdding: .day, value: offset, to: start),
+               !scheduledDoses(on: day, calendar: calendar).isEmpty {
+                return day
+            }
+        }
+        return nil
     }
 
     /// How many "as needed" doses were logged on the day.
@@ -112,11 +133,6 @@ extension Medication {
         doses(dueOn: date, calendar: calendar).first { !$0.isTaken }
     }
 
-    /// When the most recent dose was taken (`nil` if never).
-    var lastTakenAt: Date? {
-        doseLogs.map(\.takenAt).max()
-    }
-
     /// Records a dose as taken. Pass `slotIndex: nil` for an "as needed" dose.
     /// Called when the user checks a dose off on Home (and later from the widget).
     @discardableResult
@@ -126,13 +142,9 @@ extension Medication {
         return log
     }
 
-    /// The most recently taken of the given doses (for "mark as not taken").
-    func latestLog(among doses: [ScheduledDose], calendar: Calendar = .current) -> DoseLog? {
-        doseLogs
-            .filter { log in
-                doses.contains { $0.isTaken && $0.slotIndex == log.slotIndex && calendar.isDate($0.day, inSameDayAs: log.day) }
-            }
-            .max { $0.takenAt < $1.takenAt }
+    /// The log that marked a scheduled dose taken (`nil` if it isn't taken).
+    func log(for dose: ScheduledDose, calendar: Calendar = .current) -> DoseLog? {
+        doseLogs.first { $0.slotIndex == dose.slotIndex && calendar.isDate($0.day, inSameDayAs: dose.day) }
     }
 
     private func takenSlots(on day: Date, calendar: Calendar) -> Set<Int> {

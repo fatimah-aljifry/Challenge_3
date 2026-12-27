@@ -2,7 +2,7 @@
 //  MedicineFormView.swift
 //  MedSign
 //
-//  View: New medicine form (box photo, name, time, when, how many, how often, how long).
+//  View: New medicine form (box photo, name, when, how many, how often, first dose, how long).
 //
 
 import SwiftData
@@ -87,9 +87,6 @@ struct MedicineFormView: View {
             Button(role: .close) {
                 if let onClose { onClose() } else { dismiss() }
             }
-        }
-        ToolbarItem(placement: .primaryAction) {
-            SignVideoButton()
         }
     }
 
@@ -184,21 +181,7 @@ struct MedicineFormView: View {
                 .submitLabel(.done)
             }
             .frame(minHeight: Layout.rowHeight)
-            // Time of the (first) dose; "as needed" medicines have no fixed time.
-            if viewModel.showsFirstDoseTime {
-                RowDivider()
-                WheelRow(systemImage: "clock",
-                         title: Text("Time", comment: "Form row: time to take the (first) dose"),
-                         value: Text(viewModel.firstDoseTime, format: .dateTime.hour().minute())) {
-                    DatePicker(selection: $viewModel.firstDoseTime, displayedComponents: .hourAndMinute) {
-                        Text("Time", comment: "Form row: time to take the (first) dose")
-                    }
-                    .datePickerStyle(.wheel)
-                    .labelsHidden()
-                }
-            }
         }
-        .animation(.default, value: viewModel.showsFirstDoseTime)
     }
 
     private var doseCard: some View {
@@ -215,7 +198,7 @@ struct MedicineFormView: View {
                 }
             }
             RowDivider()
-            WheelRow(systemImage: "pills",
+            WheelRow(systemImage: "pill",
                      title: Text("How many", comment: "Form row: pills per dose"),
                      value: Text(viewModel.pillCount.label)) {
                 Picker(selection: $viewModel.pillCount) {
@@ -249,6 +232,19 @@ struct MedicineFormView: View {
                 }
             }
             .needsReview(viewModel.needsReview.contains(.frequency))
+            // Time of the first dose (the others follow from "How often"); "as needed" has no fixed time.
+            if viewModel.showsFirstDoseTime {
+                RowDivider()
+                WheelRow(systemImage: "alarm",
+                         title: Text("First dose", comment: "Form row: time of the first dose of the day"),
+                         value: Text(viewModel.firstDoseTime, format: .dateTime.hour().minute())) {
+                    DatePicker(selection: $viewModel.firstDoseTime, displayedComponents: .hourAndMinute) {
+                        Text("First dose", comment: "Form row: time of the first dose of the day")
+                    }
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                }
+            }
             RowDivider()
             WheelRow(systemImage: "calendar",
                      title: Text("How long", comment: "Form row: length of the course"),
@@ -274,6 +270,7 @@ struct MedicineFormView: View {
             }
             .needsReview(viewModel.needsReview.contains(.courseDuration))
         }
+        .animation(.default, value: viewModel.showsFirstDoseTime)
     }
 
     private var confirmButton: some View {
@@ -312,6 +309,7 @@ struct MedicineFormView: View {
     private static let frequencyGroups: [[Frequency]] = [
         [.onceDaily, .twiceDaily, .threeTimesDaily, .fourTimesDaily],
         [.every4Hours, .every6Hours, .every8Hours, .every12Hours],
+        [.onceWeekly],
         [.asNeeded]
     ]
 

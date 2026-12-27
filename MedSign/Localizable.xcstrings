@@ -171,6 +171,23 @@
         }
       }
     },
+    "%lld of %lld doses taken" : {
+      "comment" : "Accessibility label for a History day's count",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld doses taken"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجرعات المأخوذة: %1$lld من %2$lld"
+          }
+        }
+      }
+    },
     "%lld of %lld doses taken today" : {
       "comment" : "Accessibility label for a medicine's progress today",
       "localizations" : {
@@ -448,6 +465,17 @@
         }
       }
     },
+    "As needed · %@" : {
+      "comment" : "History: an as-needed dose with the time it was taken, e.g. As needed · 3:10 PM",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عند الحاجة · %@"
+          }
+        }
+      }
+    },
     "Before meal" : {
       "comment" : "When option: take the medicine before eating",
       "localizations" : {
@@ -544,6 +572,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "تم أخذ الجرعة"
+          }
+        }
+      }
+    },
+    "Doses you take will show here." : {
+      "comment" : "History screen empty message",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستظهر هنا الجرعات التي تأخذها."
           }
         }
       }
@@ -670,6 +709,17 @@
         }
       }
     },
+    "History" : {
+      "comment" : "History screen title, and the label of the button that opens it",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "السجل"
+          }
+        }
+      }
+    },
     "How long" : {
       "comment" : "Form row: length of the course",
       "localizations" : {
@@ -761,34 +811,12 @@
         }
       }
     },
-    "Mark as not taken?" : {
-      "comment" : "Title when undoing a taken dose by tapping its check mark",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تسجيل كغير مأخوذ؟"
-          }
-        }
-      }
-    },
     "Mark dose taken" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تسجيل أخذ الجرعة"
-          }
-        }
-      }
-    },
-    "Marks the last dose as not taken" : {
-      "comment" : "Accessibility hint for the grey check mark",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "يسجّل آخر جرعة كغير مأخوذة"
           }
         }
       }
@@ -881,6 +909,17 @@
         }
       }
     },
+    "Missed · %@" : {
+      "comment" : "History: a dose that wasn't taken, with the time it was due, e.g. Missed · 8:00 AM",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "فائتة · %@"
+          }
+        }
+      }
+    },
     "mL" : {
       "comment" : "Strength unit: milliliter",
       "extractionState" : "stale",
@@ -922,6 +961,20 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "دواء جديد"
+          }
+        }
+      }
+    },
+    "Next dose %@" : {
+      "comment" : "Accessibility label for a weekly medicine's next dose day, e.g. Next dose Thursday"
+    },
+    "No history yet" : {
+      "comment" : "History screen when nothing was taken or missed yet",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا يوجد سجل بعد"
           }
         }
       }
@@ -969,6 +1022,9 @@
           }
         }
       }
+    },
+    "Once a week" : {
+      "comment" : "How often option: one dose every 7 days"
     },
     "Once daily" : {
       "comment" : "How often option",
@@ -1058,17 +1114,6 @@
         }
       }
     },
-    "Sign language video" : {
-      "comment" : "Button that plays a sign language explanation",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "فيديو بلغة الإشارة"
-          }
-        }
-      }
-    },
     "Something went wrong" : {
       "comment" : "Error alert title",
       "localizations" : {
@@ -1148,6 +1193,17 @@
         }
       }
     },
+    "Taken at %@" : {
+      "comment" : "History: when a dose was checked off, e.g. Taken at 8:05 AM",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أُخذت الساعة %@"
+          }
+        }
+      }
+    },
     "The box doesn't match the medicine name" : {
       "comment" : "Accessibility label for the red cross on the box photo",
       "localizations" : {
@@ -1181,17 +1237,6 @@
         }
       }
     },
-    "The last dose you checked off will be removed." : {
-      "comment" : "Message when undoing a taken dose",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "سيتم إلغاء آخر جرعة سجّلتها."
-          }
-        }
-      }
-    },
     "The photo couldn't be saved. Please take it again." : {
       "comment" : "Error when the box photo can't be encoded",
       "localizations" : {
@@ -1221,17 +1266,6 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "٣ مرات يوميًا"
-          }
-        }
-      }
-    },
-    "Time" : {
-      "comment" : "Form row: time to take the (first) dose",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "الوقت"
           }
         }
       }
@@ -1334,6 +1368,34 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "التوقيت"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "comment" : "History section title for the day before today",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أمس"
+          }
+        }
+      }
+    },
+    "First dose" : {
+      "comment" : "Form row: time of the first dose of the day",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First dose"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجرعة الأولى"
           }
         }
       }
