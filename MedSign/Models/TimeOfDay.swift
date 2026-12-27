@@ -45,7 +45,8 @@ nonisolated enum TimeOfDay: String, Codable, CaseIterable, Identifiable, Sendabl
     /// Empty for "every N hours" and "as needed", which don't use default rows.
     static func defaultSlots(for frequency: Frequency, timing: MealTiming) -> [TimeOfDay] {
         switch frequency {
-        case .onceDaily:
+        // "Once a week" is one dose on its day, like once daily.
+        case .onceDaily, .onceWeekly:
             switch timing {
             case .emptyStomach: [.morning]
             case .beforeSleep: [.night]
