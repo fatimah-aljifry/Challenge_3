@@ -20,7 +20,19 @@ enum AppLanguage: String, CaseIterable {
         Locale.preferredLanguages.first?.hasPrefix("ar") == true ? .arabic : .english
     }
 
+    /// The language chosen with the switch (or the phone's language if never switched).
+    static var current: AppLanguage {
+        UserDefaults.standard.string(forKey: storageKey).flatMap(AppLanguage.init(rawValue:)) ?? system
+    }
+
     var locale: Locale { Locale(identifier: rawValue) }
+
+    /// Text made outside the screens (alarms) in this language, even before the app restarts.
+    func resource(_ resource: LocalizedStringResource) -> LocalizedStringResource {
+        var resource = resource
+        resource.locale = locale
+        return resource
+    }
 
     var layoutDirection: LayoutDirection { self == .arabic ? .rightToLeft : .leftToRight }
 

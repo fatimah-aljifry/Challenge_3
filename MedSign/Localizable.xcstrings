@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ and its reminders will be removed." : {
+      "comment" : "Message when deleting a medicine; the argument is its name",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيتم حذف %@ وتذكيراته."
+          }
+        }
+      }
+    },
     "%lld / %lld" : {
       "comment" : "Home progress: doses taken / doses scheduled today",
       "localizations" : {
@@ -494,6 +505,28 @@
         }
       }
     },
+    "Delete" : {
+      "comment" : "Button that deletes a medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف"
+          }
+        }
+      }
+    },
+    "Delete this medicine?" : {
+      "comment" : "Title when deleting a medicine from Home",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "حذف هذا الدواء؟"
+          }
+        }
+      }
+    },
     "Dose" : {
       "localizations" : {
         "ar" : {
@@ -682,6 +715,17 @@
         }
       }
     },
+    "Its reminders will stop." : {
+      "comment" : "Message when deleting a medicine that has no name",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ستتوقف تذكيراته."
+          }
+        }
+      }
+    },
     "IU" : {
       "comment" : "Strength unit symbol: international unit",
       "extractionState" : "stale",
@@ -717,12 +761,34 @@
         }
       }
     },
+    "Mark as not taken?" : {
+      "comment" : "Title when undoing a taken dose by tapping its check mark",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تسجيل كغير مأخوذ؟"
+          }
+        }
+      }
+    },
     "Mark dose taken" : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "تسجيل أخذ الجرعة"
+          }
+        }
+      }
+    },
+    "Marks the last dose as not taken" : {
+      "comment" : "Accessibility hint for the grey check mark",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يسجّل آخر جرعة كغير مأخوذة"
           }
         }
       }
@@ -883,6 +949,17 @@
         }
       }
     },
+    "Not taken" : {
+      "comment" : "Button that marks the last dose as not taken",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لم يُؤخذ"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "ar" : {
@@ -966,6 +1043,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "حفظ الدواء"
+          }
+        }
+      }
+    },
+    "Show the box photo" : {
+      "comment" : "Accessibility label for a medicine's photo on Home",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض صورة العلبة"
           }
         }
       }
@@ -1089,6 +1177,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "الكاميرا غير متاحة على هذا الجهاز."
+          }
+        }
+      }
+    },
+    "The last dose you checked off will be removed." : {
+      "comment" : "Message when undoing a taken dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيتم إلغاء آخر جرعة سجّلتها."
           }
         }
       }

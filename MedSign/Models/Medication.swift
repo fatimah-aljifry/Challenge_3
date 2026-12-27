@@ -95,9 +95,21 @@ extension Medication {
         logs(on: date, calendar: calendar).filter { $0.slotIndex == nil }.count
     }
 
-    /// The earliest dose of the day that isn't taken yet (`nil` when all are taken or "as needed").
+    /// The doses whose time falls on the given calendar date, in time order.
+    /// Includes the previous day's doses that run past midnight (e.g. twice daily at 8 PM → 8 AM),
+    /// so every dose shows on the day it's actually taken. A new day always starts with a fresh count.
+    func doses(dueOn date: Date, calendar: Calendar = .current) -> [ScheduledDose] {
+        let start = calendar.startOfDay(for: date)
+        guard let end = calendar.date(byAdding: .day, value: 1, to: start),
+              let previousDay = calendar.date(byAdding: .day, value: -1, to: start) else { return [] }
+        return (scheduledDoses(on: previousDay, calendar: calendar) + scheduledDoses(on: start, calendar: calendar))
+            .filter { $0.time >= start && $0.time < end }
+            .sorted { $0.time < $1.time }
+    }
+
+    /// The earliest dose due on the date that isn't taken yet (`nil` when all are taken or "as needed").
     func nextDueDose(on date: Date, calendar: Calendar = .current) -> ScheduledDose? {
-        scheduledDoses(on: date, calendar: calendar).first { !$0.isTaken }
+        doses(dueOn: date, calendar: calendar).first { !$0.isTaken }
     }
 
     /// When the most recent dose was taken (`nil` if never).
@@ -112,6 +124,15 @@ extension Medication {
         let log = DoseLog(day: calendar.startOfDay(for: date), slotIndex: slotIndex, takenAt: takenAt)
         doseLogs.append(log)
         return log
+    }
+
+    /// The most recently taken of the given doses (for "mark as not taken").
+    func latestLog(among doses: [ScheduledDose], calendar: Calendar = .current) -> DoseLog? {
+        doseLogs
+            .filter { log in
+                doses.contains { $0.isTaken && $0.slotIndex == log.slotIndex && calendar.isDate($0.day, inSameDayAs: log.day) }
+            }
+            .max { $0.takenAt < $1.takenAt }
     }
 
     private func takenSlots(on day: Date, calendar: Calendar) -> Set<Int> {

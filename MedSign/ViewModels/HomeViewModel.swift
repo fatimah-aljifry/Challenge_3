@@ -80,9 +80,11 @@ final class HomeViewModel {
     private let calendar: Calendar
     private let alarms: AlarmScheduler
 
-    init(calendar: Calendar = .current, alarms: AlarmScheduler = .shared) {
+    /// `now` sets the day shown, for previews and checks; the app uses the real time.
+    init(calendar: Calendar = .current, alarms: AlarmScheduler = .shared, now: Date = .now) {
         self.calendar = calendar
         self.alarms = alarms
+        self.today = now
     }
 
     // MARK: Derived
@@ -94,7 +96,9 @@ final class HomeViewModel {
     func rows(for medications: [Medication]) -> [Row] {
         medications
             .compactMap { medication in
-                if medication.isActive(on: today, calendar: calendar) {
+                // In its course today, or a late-night dose from its last day is due today.
+                if medication.isActive(on: today, calendar: calendar)
+                    || !medication.doses(dueOn: today, calendar: calendar).isEmpty {
                     return makeRow(for: medication)
                 }
                 return finishedRow(for: medication)
@@ -108,7 +112,7 @@ final class HomeViewModel {
     /// When the next finished medicine should disappear, so Home can refresh right then.
     func nextRowRemoval(for medications: [Medication]) -> Date? {
         medications
-            .filter { !$0.isActive(on: today, calendar: calendar) }
+            .filter { !$0.isActive(on: today, calendar: calendar) && $0.doses(dueOn: today, calendar: calendar).isEmpty }
             .compactMap { $0.lastTakenAt?.addingTimeInterval(Self.finishedRowDuration) }
             .filter { $0 > today }
             .min()
@@ -116,7 +120,7 @@ final class HomeViewModel {
 
     func progress(for medications: [Medication]) -> Progress {
         let doses = medications
-            .flatMap { $0.scheduledDoses(on: today, calendar: calendar) }
+            .flatMap { $0.doses(dueOn: today, calendar: calendar) }
             .sorted { lhs, rhs in
                 if lhs.isTaken != rhs.isTaken { return lhs.isTaken }
                 return lhs.time < rhs.time
@@ -149,7 +153,8 @@ final class HomeViewModel {
     /// Tapping a row's circle / pie: the next due dose today is marked taken.
     func statusTapped(_ row: Row, in context: ModelContext) {
         guard let dose = row.medication.nextDueDose(on: today, calendar: calendar) else { return }
-        let log = row.medication.logDose(slotIndex: dose.slotIndex, on: today, calendar: calendar)
+        // Logged against the dose's own schedule day (an 8 AM dose can belong to yesterday's schedule).
+        let log = row.medication.logDose(slotIndex: dose.slotIndex, on: dose.day, calendar: calendar)
         guard save(context) else {
             context.delete(log)
             return
@@ -163,6 +168,53 @@ final class HomeViewModel {
         self.pendingUndo = nil
         context.delete(pendingUndo.log)
         save(context)
+    }
+
+    // MARK: Mark as not taken (tap the grey ✓)
+
+    /// The row whose ✓ was tapped, waiting for "Mark as not taken" to be confirmed.
+    var rowToUntake: Row?
+
+    func checkTapped(_ row: Row) {
+        rowToUntake = row
+    }
+
+    /// Removes the last dose taken for the row; its alarm comes back if the time is still ahead.
+    func untakeConfirmed(in context: ModelContext) {
+        guard let row = rowToUntake else { return }
+        rowToUntake = nil
+        guard let log = row.medication.latestLog(among: row.doses, calendar: calendar) else { return }
+        if pendingUndo?.log === log { pendingUndo = nil }
+        context.delete(log)
+        save(context)
+    }
+
+    // MARK: Delete (swipe)
+
+    /// The medicine swiped for delete, waiting for confirmation.
+    var medicationToDelete: Medication?
+
+    func deleteSwiped(_ row: Row) {
+        medicationToDelete = row.medication
+    }
+
+    /// Deletes the medicine and its taken doses; its alarms are cancelled on the next alarm sync.
+    func deleteConfirmed(in context: ModelContext) {
+        guard let medication = medicationToDelete else { return }
+        medicationToDelete = nil
+        if pendingUndo?.log.medication === medication { pendingUndo = nil }
+        context.delete(medication)
+        save(context)
+    }
+
+    // MARK: Photo
+
+    /// The medicine whose box photo is open full screen.
+    var zoomedPhoto: Medication?
+
+    func photoTapped(_ row: Row) {
+        guard !row.medication.photoData.isEmpty else { return }
+        zoomedPhoto = row.medication
     }
 
     /// Hides "Undo" once its time is up (unless a newer check-off replaced it).
@@ -224,7 +276,7 @@ final class HomeViewModel {
             let count = medication.asNeededDoseCount(on: today, calendar: calendar)
             return Row(medication: medication, status: .asNeeded(takenToday: count), doses: [])
         }
-        let doses = medication.scheduledDoses(on: today, calendar: calendar)
+        let doses = medication.doses(dueOn: today, calendar: calendar)
         let taken = doses.filter(\.isTaken).count
         let status: DoseStatus = switch taken {
         case doses.count: .complete

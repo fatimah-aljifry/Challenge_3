@@ -27,6 +27,8 @@ final class AlarmScheduler {
     static let snoozeDuration: TimeInterval = 10 * 60
     /// Extra alarms after Stop, while the dose isn't taken.
     static let maxReminders = 3
+    /// The language the booked alarms were written in.
+    private static let alarmLanguageKey = "alarmLanguage"
     /// Box photo shown in the Lock Screen countdown (kept tiny for the 4 KB Live Activity limit).
     private static let photoMaxPixelSize: CGFloat = 96
     private static let photoMaxBytes = 2_000
@@ -53,37 +55,23 @@ final class AlarmScheduler {
     /// Makes the booked alarms match the medicines: books missing ones and cancels ones no longer needed.
     func reschedule(for medications: [Medication], now: Date = .now, calendar: Calendar = .current) async {
         guard isAuthorized else { return }
+        var existing = ((try? manager.alarms) ?? []).map { (id: $0.id, isScheduled: $0.state == .scheduled) }
 
-        // Every dose that still has to be taken, from yesterday (late reminders) to a few days ahead.
-        var untaken: [Alarm.ID: (Medication, ScheduledDose)] = [:]
-        var reminderIDs = Set<Alarm.ID>()
-        let today = calendar.startOfDay(for: now)
-        for dayOffset in -1...Self.daysAhead {
-            guard let day = calendar.date(byAdding: .day, value: dayOffset, to: today) else { continue }
-            for medication in medications {
-                for dose in medication.scheduledDoses(on: day, calendar: calendar) where !dose.isTaken {
-                    untaken[Self.alarmID(for: dose)] = (medication, dose)
-                    reminderIDs.formUnion(Self.reminderIDs(for: dose))
-                }
+        // The language was switched: booked alarms still have the old language's text, so book them again.
+        let language = AppLanguage.current
+        if UserDefaults.standard.string(forKey: Self.alarmLanguageKey) != language.rawValue {
+            for alarm in existing where alarm.isScheduled {
+                try? manager.cancel(id: alarm.id)
             }
+            existing.removeAll { $0.isScheduled }
+            UserDefaults.standard.set(language.rawValue, forKey: Self.alarmLanguageKey)
         }
 
-        let existing = (try? manager.alarms) ?? []
-        for alarm in existing {
-            let keep: Bool
-            if reminderIDs.contains(alarm.id) {
-                keep = true // A "ring again" alarm for a dose that's still not taken.
-            } else if let (_, dose) = untaken[alarm.id] {
-                // A ringing alarm stays until it's answered; a booked one only if it's still ahead.
-                keep = alarm.state != .scheduled || dose.time > now
-            } else {
-                keep = false // Taken, or the medicine was deleted.
-            }
-            if !keep { try? manager.cancel(id: alarm.id) }
+        let plan = Self.plan(for: medications, existing: existing, now: now, calendar: calendar)
+        for id in plan.cancel {
+            try? manager.cancel(id: id)
         }
-
-        let booked = Set(existing.map(\.id))
-        for (id, (medication, dose)) in untaken where dose.time > now && !booked.contains(id) {
+        for (id, medication, dose) in plan.book {
             do {
                 _ = try await manager.schedule(id: id, configuration: configuration(for: dose, of: medication))
             } catch {
@@ -93,20 +81,69 @@ final class AlarmScheduler {
         }
     }
 
+    struct Plan {
+        var cancel: [Alarm.ID] = []
+        var book: [(id: Alarm.ID, medication: Medication, dose: ScheduledDose)] = []
+    }
+
+    /// Which alarms to cancel and which to book — kept separate from AlarmKit so it can be checked.
+    /// - A dose that's taken never keeps an alarm (its own or a "ring again" one).
+    /// - Every day of the course gets its own alarms; each day's doses are tracked separately.
+    static func plan(for medications: [Medication],
+                     existing: [(id: Alarm.ID, isScheduled: Bool)],
+                     now: Date,
+                     calendar: Calendar) -> Plan {
+        // Every dose that still has to be taken, from yesterday (late reminders) to a few days ahead.
+        var untaken: [Alarm.ID: (Medication, ScheduledDose)] = [:]
+        var stillNeededReminders = Set<Alarm.ID>()
+        let today = calendar.startOfDay(for: now)
+        for dayOffset in -1...daysAhead {
+            guard let day = calendar.date(byAdding: .day, value: dayOffset, to: today) else { continue }
+            for medication in medications {
+                for dose in medication.scheduledDoses(on: day, calendar: calendar) where !dose.isTaken {
+                    untaken[alarmID(for: dose)] = (medication, dose)
+                    stillNeededReminders.formUnion(Self.reminderIDs(for: dose))
+                }
+            }
+        }
+
+        var plan = Plan()
+        for alarm in existing {
+            let keep: Bool
+            if stillNeededReminders.contains(alarm.id) {
+                keep = true // A "ring again" alarm for a dose that's still not taken.
+            } else if let (_, dose) = untaken[alarm.id] {
+                // A ringing alarm stays until it's answered; a booked one only if it's still ahead.
+                keep = !alarm.isScheduled || dose.time > now
+            } else {
+                keep = false // Taken, or the medicine was deleted.
+            }
+            if !keep { plan.cancel.append(alarm.id) }
+        }
+
+        let booked = Set(existing.map(\.id))
+        plan.book = untaken
+            .filter { id, entry in entry.1.time > now && !booked.contains(id) }
+            .map { (id: $0.key, medication: $0.value.0, dose: $0.value.1) }
+            .sorted { $0.dose.time < $1.dose.time } // Soonest first, in case the system limit is hit.
+        return plan
+    }
+
     // MARK: Alarm buttons
 
     /// "Taken" on the alarm: logs the dose (once) and turns off its alarm and any reminders.
     func markTaken(_ target: DoseAlarmIntentDose) {
         let context = MedSignStore.container.mainContext
         if let medication = medication(withID: target.medicationID, in: context),
-           let dose = medication.scheduledDoses(on: target.day).first(where: { $0.slotIndex == target.slotIndex }) {
-            if !dose.isTaken {
-                medication.logDose(slotIndex: dose.slotIndex, on: dose.day)
-                try? context.save()
-            }
-            for id in [Self.alarmID(for: dose)] + Self.reminderIDs(for: dose) {
-                try? manager.cancel(id: id)
-            }
+           let dose = medication.scheduledDoses(on: target.day).first(where: { $0.slotIndex == target.slotIndex }),
+           !dose.isTaken {
+            medication.logDose(slotIndex: dose.slotIndex, on: dose.day)
+            try? context.save()
+        }
+        // Always silence this dose's alarm and its reminders, even if saving failed.
+        for reminder in 0...Self.maxReminders {
+            try? manager.cancel(id: Self.alarmID(medicationID: target.medicationID, day: target.day,
+                                                 slotIndex: target.slotIndex, reminder: reminder))
         }
     }
 
@@ -157,9 +194,11 @@ final class AlarmScheduler {
                                of medication: Medication,
                                reminder: Int = 0,
                                ringsAt: Date? = nil) -> AlarmManager.AlarmConfiguration<DoseAlarmMetadata> {
-        let title = LocalizedStringResource("Time for your medicine", comment: "Alarm title when a dose is due")
+        // Written in the language chosen in the app (not the one it started in).
+        let language = AppLanguage.current
+        let title = language.resource(LocalizedStringResource("Time for your medicine", comment: "Alarm title when a dose is due"))
         let taken = AlarmButton(
-            text: LocalizedStringResource("Taken", comment: "Alarm button: marks the dose as taken"),
+            text: language.resource(LocalizedStringResource("Taken", comment: "Alarm button: marks the dose as taken")),
             textColor: .white,
             systemImageName: "checkmark.circle.fill"
         )
@@ -169,7 +208,7 @@ final class AlarmScheduler {
             alert = AlarmPresentation.Alert(title: title, secondaryButton: taken, secondaryButtonBehavior: .custom)
         } else {
             let stop = AlarmButton(
-                text: LocalizedStringResource("Stop", comment: "Alarm button that turns the alarm off (doesn't mark the dose taken)"),
+                text: language.resource(LocalizedStringResource("Stop", comment: "Alarm button that turns the alarm off (doesn't mark the dose taken)")),
                 textColor: .white,
                 systemImageName: "stop.circle"
             )
@@ -199,7 +238,11 @@ final class AlarmScheduler {
     /// Same dose → same ID, so re-syncing never books an alarm twice.
     /// Reminders (1…3) get their own IDs; 0 keeps the original ID so already-booked alarms still match.
     static func alarmID(for dose: ScheduledDose, reminder: Int = 0) -> Alarm.ID {
-        var key = "\(dose.medicationID.uuidString)|\(Int(dose.day.timeIntervalSince1970))|\(dose.slotIndex)"
+        alarmID(medicationID: dose.medicationID, day: dose.day, slotIndex: dose.slotIndex, reminder: reminder)
+    }
+
+    static func alarmID(medicationID: UUID, day: Date, slotIndex: Int, reminder: Int = 0) -> Alarm.ID {
+        var key = "\(medicationID.uuidString)|\(Int(day.timeIntervalSince1970))|\(slotIndex)"
         if reminder > 0 { key += "|r\(reminder)" }
         let digest = Insecure.MD5.hash(data: Data(key.utf8))
         return digest.withUnsafeBytes { UUID(uuid: $0.load(as: uuid_t.self)) }

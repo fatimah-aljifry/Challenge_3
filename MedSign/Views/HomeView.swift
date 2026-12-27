@@ -15,6 +15,9 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Medication.startDate) private var medications: [Medication]
     @State private var viewModel = HomeViewModel()
+    @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system
+    /// Links each row's photo to the full-screen photo, for the zoom transition.
+    @Namespace private var photoZoom
 
     var body: some View {
         let rows = viewModel.rows(for: medications)
@@ -23,17 +26,22 @@ struct HomeView: View {
                 if rows.isEmpty {
                     emptyState
                 } else {
-                    ScrollView {
+                    // A plain List (styled like the design) so rows can be swiped to delete on iOS 26 too.
+                    List {
                         VStack(alignment: .leading, spacing: Layout.sectionSpacing) {
                             header
                             TodayCard(progress: viewModel.progress(for: medications))
-                            // Rows carry their own vertical padding; subtract it so the gap matches the others.
-                            medicineList(rows)
-                                .padding(.top, -Layout.rowVerticalPadding)
                         }
-                        .padding(.horizontal, Layout.screenPadding)
+                        // Rows carry their own vertical padding; subtract it so the gap matches the others.
                         .padding(.top, Layout.sectionSpacing)
+                        .padding(.bottom, Layout.sectionSpacing - Layout.rowVerticalPadding)
+                        .listRowInsets(Layout.listRowInsets)
+                        .listRowSeparator(.hidden)
+                        medicineList(rows)
                     }
+                    .listStyle(.plain)
+                    .scrollContentBackground(.hidden)
+                    .environment(\.defaultMinListRowHeight, 0)
                 }
             }
             .safeAreaInset(edge: .bottom) {
@@ -61,6 +69,43 @@ struct HomeView: View {
                 Button("OK", role: .cancel) {}
             } message: { message in
                 Text(message)
+            }
+            // Swipe → Delete: confirm first, because it also stops the medicine's alarms.
+            .alert(
+                Text("Delete this medicine?", comment: "Title when deleting a medicine from Home"),
+                isPresented: isConfirmingDelete,
+                presenting: viewModel.medicationToDelete
+            ) { _ in
+                Button(role: .destructive) {
+                    viewModel.deleteConfirmed(in: modelContext)
+                } label: {
+                    Text("Delete", comment: "Button that deletes a medicine")
+                }
+                Button(role: .cancel) {}
+            } message: { medication in
+                medication.name.isEmpty
+                    ? Text("Its reminders will stop.", comment: "Message when deleting a medicine that has no name")
+                    : Text("\(medication.name) and its reminders will be removed.",
+                           comment: "Message when deleting a medicine; the argument is its name")
+            }
+            // Tap the grey ✓ → mark the last dose as not taken.
+            .alert(
+                Text("Mark as not taken?", comment: "Title when undoing a taken dose by tapping its check mark"),
+                isPresented: isConfirmingUntake
+            ) {
+                Button {
+                    viewModel.untakeConfirmed(in: modelContext)
+                } label: {
+                    Text("Not taken", comment: "Button that marks the last dose as not taken")
+                }
+                Button(role: .cancel) {}
+            } message: {
+                Text("The last dose you checked off will be removed.",
+                     comment: "Message when undoing a taken dose")
+            }
+            .fullScreenCover(item: $viewModel.zoomedPhoto) { medication in
+                PhotoViewer(photoData: medication.photoData, name: medication.name)
+                    .navigationTransition(.zoom(sourceID: medication.id, in: photoZoom))
             }
         }
         // Flow: Home → "Add – Choose" sheet → Pharmacist → New medicine form.
@@ -91,7 +136,8 @@ struct HomeView: View {
             if phase == .active { viewModel.refreshDate() }
         }
         // Re-books the alarms on launch and whenever a medicine is added or a dose is checked off / undone.
-        .task(id: viewModel.alarmSyncKey(for: medications)) {
+        // …and when the language is switched, so the alarm text follows it.
+        .task(id: "\(viewModel.alarmSyncKey(for: medications))|\(language.rawValue)") {
             await viewModel.updateAlarms(for: medications)
         }
         // A finished medicine disappears 24 hours after its last dose, even with the app open.
@@ -144,15 +190,29 @@ struct HomeView: View {
     }
 
     private func medicineList(_ rows: [HomeViewModel.Row]) -> some View {
-        LazyVStack(spacing: 0) {
-            ForEach(rows) { row in
-                MedicineRow(row: row) {
-                    viewModel.statusTapped(row, in: modelContext)
-                }
-                if row.id != rows.last?.id {
-                    // Inset to start under the tags, like the design.
-                    Divider()
-                        .padding(.leading, Layout.photoSize + Layout.rowSpacing)
+        ForEach(rows) { row in
+            MedicineRow(
+                row: row,
+                photoZoom: photoZoom,
+                onStatusTap: { viewModel.statusTapped(row, in: modelContext) },
+                onCheckTap: { viewModel.checkTapped(row) },
+                onPhotoTap: { viewModel.photoTapped(row) }
+            )
+            .listRowInsets(Layout.listRowInsets)
+            .listRowSeparator(.hidden, edges: .top)
+            .listRowSeparator(row.id == rows.last?.id ? .hidden : .visible, edges: .bottom)
+            // Separator starts under the tags, like the design.
+            .alignmentGuide(.listRowSeparatorLeading) { _ in Layout.photoSize + Layout.rowSpacing }
+            .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                Button(role: .destructive) {
+                    viewModel.deleteSwiped(row)
+                } label: {
+                    Label {
+                        Text("Delete", comment: "Button that deletes a medicine")
+                    } icon: {
+                        Image(systemName: "trash")
+                    }
                 }
             }
         }
@@ -191,6 +251,20 @@ struct HomeView: View {
         )
     }
 
+    private var isConfirmingDelete: Binding<Bool> {
+        Binding(
+            get: { viewModel.medicationToDelete != nil },
+            set: { if !$0 { viewModel.medicationToDelete = nil } }
+        )
+    }
+
+    private var isConfirmingUntake: Binding<Bool> {
+        Binding(
+            get: { viewModel.rowToUntake != nil },
+            set: { if !$0 { viewModel.rowToUntake = nil } }
+        )
+    }
+
     private var addButton: some View {
         Button {
             viewModel.addMedicineTapped()
@@ -213,6 +287,7 @@ struct HomeView: View {
 /// Spacing and sizes for this screen (4-point grid).
 private enum Layout {
     static let screenPadding: CGFloat = 20
+    static let listRowInsets = EdgeInsets(top: 0, leading: screenPadding, bottom: 0, trailing: screenPadding)
     /// Finished rows are faded to this.
     static let doneOpacity: Double = 0.45
     static let sectionSpacing: CGFloat = 24
@@ -299,18 +374,23 @@ private struct DoseDot: View {
 /// Box photo, timing tag, pill count tag, and today's status.
 private struct MedicineRow: View {
     let row: HomeViewModel.Row
+    let photoZoom: Namespace.ID
     /// Tapping the circle / pie checks off the next due dose.
     let onStatusTap: () -> Void
+    /// Tapping the grey ✓ offers "Mark as not taken".
+    let onCheckTap: () -> Void
+    /// Tapping the photo opens it full screen.
+    let onPhotoTap: () -> Void
 
     var body: some View {
         HStack(spacing: Layout.rowSpacing) {
-            MedicinePhoto(thumbnailData: row.medication.thumbnailData)
+            photo
             HStack(spacing: Layout.tagSpacing) {
                 TimingTag(timing: row.medication.mealTiming)
                 PillCountTag(count: row.medication.pillCount)
             }
             Spacer(minLength: 0)
-            StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap)
+            StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap, onCheckTap: onCheckTap)
         }
         .padding(.vertical, Layout.rowVerticalPadding)
         // Done for today: greyed out (it's also moved to the bottom of the list).
@@ -323,6 +403,22 @@ private struct MedicineRow: View {
     }
 
     private var isDone: Bool { row.status == .complete }
+
+    /// With a photo it's a button that zooms the photo open; without one, just the placeholder.
+    @ViewBuilder private var photo: some View {
+        if row.medication.photoData.isEmpty {
+            MedicinePhoto(thumbnailData: row.medication.thumbnailData)
+        } else {
+            Button {
+                onPhotoTap()
+            } label: {
+                MedicinePhoto(thumbnailData: row.medication.thumbnailData)
+            }
+            .buttonStyle(.plain)
+            .matchedTransitionSource(id: row.medication.id, in: photoZoom)
+            .accessibilityLabel(Text("Show the box photo", comment: "Accessibility label for a medicine's photo on Home"))
+        }
+    }
 }
 
 private struct MedicinePhoto: View {
@@ -435,6 +531,7 @@ private struct StatusIndicator: View {
     let status: HomeViewModel.DoseStatus
     let doses: [ScheduledDose]
     let onTap: () -> Void
+    let onCheckTap: () -> Void
 
     var body: some View {
         switch status {
@@ -461,11 +558,20 @@ private struct StatusIndicator: View {
             .accessibilityLabel(statusLabel)
             .accessibilityHint(Text("Marks the next dose as taken", comment: "Accessibility hint for the dose circle"))
         case .complete:
-            Image(systemName: "checkmark.circle.fill")
-                .resizable()
-                .foregroundStyle(.white, Color(.systemGray2))
-                .frame(width: Layout.statusSize, height: Layout.statusSize)
-                .accessibilityLabel(statusLabel)
+            Button {
+                onCheckTap()
+            } label: {
+                Image(systemName: "checkmark.circle.fill")
+                    .resizable()
+                    .foregroundStyle(.white, Color(.systemGray2))
+                    .frame(width: Layout.statusSize, height: Layout.statusSize)
+                    .padding(Layout.tapAreaOutset)
+                    .contentShape(.circle)
+                    .padding(-Layout.tapAreaOutset)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(statusLabel)
+            .accessibilityHint(Text("Marks the last dose as not taken", comment: "Accessibility hint for the grey check mark"))
         case .asNeeded(let takenToday):
             // How many times it was taken today; nothing until the first dose.
             if takenToday > 0 {
