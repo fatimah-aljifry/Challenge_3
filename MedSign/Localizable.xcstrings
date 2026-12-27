@@ -12,6 +12,23 @@
         }
       }
     },
+    "%@, %@" : {
+      "comment" : "Medicine profile: dose time, e.g. Morning, 6 AM",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@، %2$@"
+          }
+        }
+      }
+    },
     "%lld / %lld" : {
       "comment" : "Home progress: doses taken / doses scheduled today",
       "localizations" : {
@@ -174,16 +191,16 @@
     "%lld of %lld doses taken" : {
       "comment" : "Accessibility label for a History day's count",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$lld of %2$lld doses taken"
-          }
-        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "الجرعات المأخوذة: %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld doses taken"
           }
         }
       }
@@ -455,7 +472,7 @@
       }
     },
     "As needed" : {
-      "comment" : "How often option: no fixed schedule",
+      "comment" : "How often option: no fixed schedule\nMedicine profile: dose with no fixed time",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -521,7 +538,44 @@
         }
       }
     },
-    "Day" : {},
+    "Close" : {
+      "comment" : "Closes the medicine profile",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إغلاق"
+          }
+        }
+      }
+    },
+    "Day" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم"
+          }
+        }
+      }
+    },
+    "Day %lld of %lld" : {
+      "comment" : "Medicine profile: course progress, e.g. Day 3 of 7",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Day %1$lld of %2$lld"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اليوم %1$lld من %2$lld"
+          }
+        }
+      }
+    },
     "Days" : {
       "comment" : "How long unit switch",
       "localizations" : {
@@ -620,6 +674,17 @@
         }
       }
     },
+    "Evening" : {
+      "comment" : "Part of the day for a dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "المساء"
+          }
+        }
+      }
+    },
     "Every 4 hours" : {
       "comment" : "How often option",
       "localizations" : {
@@ -660,6 +725,23 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "كل ١٢ ساعة"
+          }
+        }
+      }
+    },
+    "First dose" : {
+      "comment" : "Form row: time of the first dose of the day",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجرعة الأولى"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First dose"
           }
         }
       }
@@ -844,7 +926,16 @@
         }
       }
     },
-    "Medicine" : {},
+    "Medicine" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الدواء"
+          }
+        }
+      }
+    },
     "Medicine %lld of %lld" : {
       "comment" : "Form title when adding several medicines from a prescription, e.g. Medicine 1 of 2",
       "localizations" : {
@@ -943,6 +1034,17 @@
         }
       }
     },
+    "Morning" : {
+      "comment" : "Part of the day for a dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الصباح"
+          }
+        }
+      }
+    },
     "My medicines" : {
       "comment" : "Home screen title",
       "localizations" : {
@@ -966,7 +1068,26 @@
       }
     },
     "Next dose %@" : {
-      "comment" : "Accessibility label for a weekly medicine's next dose day, e.g. Next dose Thursday"
+      "comment" : "Accessibility label for a weekly medicine's next dose day, e.g. Next dose Thursday",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الجرعة القادمة %@"
+          }
+        }
+      }
+    },
+    "Night" : {
+      "comment" : "Part of the day for a dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الليل"
+          }
+        }
+      }
     },
     "No history yet" : {
       "comment" : "History screen when nothing was taken or missed yet",
@@ -1002,6 +1123,17 @@
         }
       }
     },
+    "Noon" : {
+      "comment" : "Part of the day for a dose",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الظهر"
+          }
+        }
+      }
+    },
     "Not taken" : {
       "comment" : "Button that marks the last dose as not taken",
       "localizations" : {
@@ -1024,7 +1156,15 @@
       }
     },
     "Once a week" : {
-      "comment" : "How often option: one dose every 7 days"
+      "comment" : "How often option: one dose every 7 days",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مرة في الأسبوع"
+          }
+        }
+      }
     },
     "Once daily" : {
       "comment" : "How often option",
@@ -1080,7 +1220,16 @@
         }
       }
     },
-    "Reminder" : {},
+    "Reminder" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "التذكير"
+          }
+        }
+      }
+    },
     "Retake the medicine box photo" : {
       "comment" : "Accessibility label for the camera box with a photo",
       "localizations" : {
@@ -1099,6 +1248,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "حفظ الدواء"
+          }
+        }
+      }
+    },
+    "Show details" : {
+      "comment" : "Accessibility action that opens a medicine's profile",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "عرض التفاصيل"
           }
         }
       }
@@ -1379,23 +1539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أمس"
-          }
-        }
-      }
-    },
-    "First dose" : {
-      "comment" : "Form row: time of the first dose of the day",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "First dose"
-          }
-        },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "الجرعة الأولى"
           }
         }
       }
