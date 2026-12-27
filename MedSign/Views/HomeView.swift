@@ -50,6 +50,11 @@ struct HomeView: View {
         .fullScreenCover(isPresented: $viewModel.isMedicineFormPresented) {
             MedicineFormView()
         }
+        // Flow: Home → tap a medicine → Medicine profile sheet.
+        .sheet(item: $viewModel.selectedMedication) { medication in
+            MedicineProfileView(medication: medication)
+                .presentationDragIndicator(.visible)
+        }
         // Roll over to the new day when the app comes back, or when the clock passes midnight.
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refreshDate() }
@@ -74,7 +79,6 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: Layout.rowSpacing)
-            SignVideoButton()
         }
     }
 
@@ -99,7 +103,13 @@ struct HomeView: View {
     private func medicineList(_ rows: [HomeViewModel.Row]) -> some View {
         LazyVStack(spacing: 0) {
             ForEach(rows) { row in
-                MedicineRow(row: row)
+                Button {
+                    viewModel.medicineTapped(row.medication)
+                } label: {
+                    MedicineRow(row: row)
+                        .contentShape(.rect) // The whole row is tappable, including the empty space.
+                }
+                .buttonStyle(.plain)
                 if row.id != rows.last?.id {
                     // Inset to start under the tags, like the design.
                     Divider()

@@ -62,9 +62,6 @@ struct MedicineFormView: View {
                 dismiss()
             }
         }
-        ToolbarItem(placement: .primaryAction) {
-            SignVideoButton()
-        }
     }
 
     // MARK: Sections

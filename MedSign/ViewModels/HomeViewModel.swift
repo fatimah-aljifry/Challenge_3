@@ -56,6 +56,11 @@ final class HomeViewModel {
     /// The option picked in the sheet; opened once the sheet has finished closing.
     private var pendingSource: AddSource?
 
+    // MARK: Navigation (Home → Medicine profile sheet)
+
+    /// The medicine whose profile sheet is open; `nil` when it's closed.
+    var selectedMedication: Medication?
+
     private let calendar: Calendar
 
     init(calendar: Calendar = .current) {
@@ -98,6 +103,11 @@ final class HomeViewModel {
     func sourceChosen(_ source: AddSource) {
         pendingSource = source
         isAddSheetPresented = false
+    }
+
+    /// A medicine row: show its profile (photo, dose times, meal, course).
+    func medicineTapped(_ medication: Medication) {
+        selectedMedication = medication
     }
 
     func addSheetDismissed() {
