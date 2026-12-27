@@ -35,7 +35,7 @@ final class MedicineProfileViewModel {
         case upcoming
     }
 
-    /// Up to 14 days: one circle per day. Longer courses: a progress bar.
+    /// Up to 14 days: one circle per day. Longer courses: a line with a circle where the patient is.
     enum Course: Hashable {
         case days([DayState])
         case progress(done: Int, total: Int)
@@ -127,7 +127,26 @@ final class MedicineProfileViewModel {
         })
     }
 
+    // MARK: Photo
+
+    /// The box photo is open full screen (pinch to zoom).
+    var isPhotoPresented = false
+
+    var hasPhoto: Bool { !medication.photoData.isEmpty }
+
     // MARK: Intents
+
+    /// The edit form is open (same form as adding, filled in with this medicine).
+    var isEditPresented = false
+
+    func editTapped() {
+        isEditPresented = true
+    }
+
+    func photoTapped() {
+        guard hasPhoto else { return }
+        isPhotoPresented = true
+    }
 
     func refreshDate() {
         today = .now

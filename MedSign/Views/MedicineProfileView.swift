@@ -14,6 +14,10 @@ struct MedicineProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @State private var viewModel: MedicineProfileViewModel
+    @Namespace private var photoZoom
+    /// Height of the sheet's scrolling area, and of the boxes under the photo.
+    @State private var visibleHeight: CGFloat = 0
+    @State private var boxesHeight: CGFloat = 0
 
     init(medication: Medication) {
         _viewModel = State(initialValue: MedicineProfileViewModel(medication: medication))
@@ -22,30 +26,89 @@ struct MedicineProfileView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: Layout.sectionSpacing) {
-                header
-                MedicinePhoto(photoData: viewModel.medication.photoData)
-                doseList
-                MealCard(steps: viewModel.mealSteps,
-                         count: viewModel.pillCount,
-                         timing: viewModel.medication.mealTiming)
-                CourseCard(course: viewModel.course,
-                           currentDay: viewModel.courseCurrentDay,
-                           totalDays: viewModel.courseTotalDays)
+                photo
+                VStack(spacing: Layout.sectionSpacing) {
+                    doseList
+                    MealCard(steps: viewModel.mealSteps,
+                             count: viewModel.pillCount,
+                             timing: viewModel.medication.mealTiming)
+                    CourseCard(course: viewModel.course,
+                               currentDay: viewModel.courseCurrentDay,
+                               totalDays: viewModel.courseTotalDays)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boxesHeight = $0 }
             }
             .padding(.horizontal, Layout.screenPadding)
-            .padding(.top, Layout.topPadding)
-            .padding(.bottom, Layout.screenPadding)
+            .padding(.vertical, Layout.screenPadding)
         }
+        // The visible height, without the ✏️ ✕ row and the bottom safe area.
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.size.height - proxy.safeAreaInsets.top - proxy.safeAreaInsets.bottom
+        } action: { height in
+            visibleHeight = height
+        }
+        // Anything the bigger photo can't fill goes mostly below: the group sits a little above
+        // the middle, so the photo starts near the top without the boxes hugging it.
+        .defaultScrollAnchor(UnitPoint(x: 0.5, y: Layout.contentVerticalPosition), for: .alignment)
         .scrollBounceBehavior(.basedOnSize)
+        // The ✏️ and ✕ stay at the top, outside the scrolling content.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            header
+                .padding(.horizontal, Layout.screenPadding)
+                .padding(.top, Layout.topPadding)
+        }
+        // Same form as adding; the profile shows the changes as soon as it's saved.
+        .sheet(isPresented: $viewModel.isEditPresented) {
+            MedicineFormView(editing: viewModel.medication)
+        }
+        .fullScreenCover(isPresented: $viewModel.isPhotoPresented) {
+            PhotoViewer(photoData: viewModel.medication.photoData, name: viewModel.medication.name)
+                .navigationTransition(.zoom(sourceID: viewModel.medication.id, in: photoZoom))
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { viewModel.refreshDate() }
         }
+    }
+
+    /// The box photo; tapping it opens it full screen to zoom in (like on Home).
+    @ViewBuilder private var photo: some View {
+        if viewModel.hasPhoto {
+            Button {
+                viewModel.photoTapped()
+            } label: {
+                MedicinePhoto(photoData: viewModel.medication.photoData, height: photoHeight)
+            }
+            .buttonStyle(.plain)
+            .matchedTransitionSource(id: viewModel.medication.id, in: photoZoom)
+            .accessibilityLabel(Text("Medicine box photo", comment: "Medicine profile: button that opens the box photo full screen"))
+            .accessibilityHint(Text("Opens the photo to zoom in", comment: "Medicine profile: hint for the box photo button"))
+        } else {
+            MedicinePhoto(photoData: viewModel.medication.photoData, height: photoHeight)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// The photo grows into space the boxes leave free (short profiles get a bigger photo),
+    /// between its normal size and a maximum, so the sheet has no big empty gap.
+    private var photoHeight: CGFloat {
+        let spare = visibleHeight - boxesHeight - Layout.sectionSpacing - Layout.screenPadding * 2
+        return min(max(spare, Layout.photoHeight), Layout.maxPhotoHeight)
     }
 
     // MARK: Sections
 
     private var header: some View {
         HStack {
+            Button {
+                viewModel.editTapped()
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.body.weight(.semibold))
+                    .frame(width: Layout.minimumTapSize, height: Layout.minimumTapSize)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(Text("Edit", comment: "Opens the form to change a saved medicine"))
             Spacer()
             Button {
                 dismiss()
@@ -95,6 +158,9 @@ private enum Layout {
     static let cardCornerRadius: CGFloat = 24
     static let minimumTapSize: CGFloat = 44
     static let photoHeight: CGFloat = 160
+    static let maxPhotoHeight: CGFloat = 280
+    /// Where short content sits in the sheet: 0 = top, 0.5 = middle.
+    static let contentVerticalPosition: CGFloat = 0.2
     static let photoCornerRadius: CGFloat = 24
     static let placeholderPillWidth: CGFloat = 96
     static let timeBadgeSize: CGFloat = 48
@@ -115,6 +181,7 @@ private enum Layout {
     static let daySpacing: CGFloat = 8
     static let dayPillWidth: CGFloat = 16
     static let daysPerLine = 7
+    static let courseLineHeight: CGFloat = 6
 }
 
 // MARK: - Photo
@@ -122,6 +189,7 @@ private enum Layout {
 /// The real medicine box, so the patient can match the screen to the box in their hand.
 private struct MedicinePhoto: View {
     let photoData: Data
+    var height: CGFloat = Layout.photoHeight
 
     var body: some View {
         Group {
@@ -130,19 +198,18 @@ private struct MedicinePhoto: View {
                     .resizable()
                     .scaledToFit()
                     .clipShape(.rect(cornerRadius: Layout.photoCornerRadius))
-                    .frame(maxHeight: Layout.photoHeight)
+                    .frame(maxHeight: height)
             } else {
                 // No photo yet (photo optional while testing): show the pill instead.
                 Image(.pillCapsule)
                     .resizable()
                     .scaledToFit()
                     .frame(width: Layout.placeholderPillWidth)
-                    .frame(width: Layout.photoHeight, height: Layout.photoHeight)
+                    .frame(width: height, height: height)
                     .background(Color(.surface), in: .rect(cornerRadius: Layout.photoCornerRadius))
             }
         }
         .frame(maxWidth: .infinity)
-        .accessibilityHidden(true)
     }
 }
 
@@ -376,8 +443,7 @@ private struct CourseCard: View {
                     }
                 }
             case .progress(let done, let total):
-                ProgressView(value: Double(done), total: Double(total))
-                    .tint(Color(.brandPrimary))
+                CourseLine(done: done, total: total)
             }
         }
         .padding(Layout.cardPadding)
@@ -385,6 +451,46 @@ private struct CourseCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Day \(min(max(currentDay, 1), totalDays)) of \(totalDays)",
                                  comment: "Medicine profile: course progress, e.g. Day 3 of 7"))
+    }
+}
+
+/// Long courses (e.g. a month): a line filled up to today, with the "today" circle sitting on it
+/// at the patient's place in the course. Fills from the right in Arabic.
+private struct CourseLine: View {
+    let done: Int
+    let total: Int
+
+    /// Where the circle sits, 0…1: the middle of today's stretch of the line (the end once finished).
+    private var position: CGFloat {
+        guard total > 0 else { return 0 }
+        guard done < total else { return 1 }
+        return (CGFloat(done) + 0.5) / CGFloat(total)
+    }
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: Layout.daySize)
+            .overlay {
+                GeometryReader { proxy in
+                    // The circle's centre runs from one end of the line to the other.
+                    let travel = max(proxy.size.width - Layout.daySize, 0)
+                    let markerLeading = travel * position
+                    ZStack(alignment: .leading) {
+                        Capsule()
+                            .fill(Color(.systemGray4))
+                            .frame(height: Layout.courseLineHeight)
+                        Capsule()
+                            .fill(Color.green)
+                            .frame(width: markerLeading + Layout.daySize / 2, height: Layout.courseLineHeight)
+                        DayCircle(state: done < total ? .today : .done)
+                            .frame(width: Layout.daySize, height: Layout.daySize)
+                            .background(Color(.surface), in: .circle)
+                            .padding(.leading, markerLeading)
+                    }
+                    .frame(maxHeight: .infinity)
+                }
+            }
     }
 }
 
@@ -436,6 +542,13 @@ private struct DayCircle: View {
         .modelContainer(ProfilePreviewData.container)
 }
 
+#Preview("Month course · photo") {
+    MedicineProfileView(medication: ProfilePreviewData.medication(.onceDaily, .afterMeal,
+                                                                  course: CourseDuration(value: 1, unit: .months),
+                                                                  daysAgo: 11, withPhoto: true))
+        .modelContainer(ProfilePreviewData.container)
+}
+
 #Preview("Arabic (RTL)") {
     MedicineProfileView(medication: ProfilePreviewData.medication(.twiceDaily, .beforeMeal))
         .modelContainer(ProfilePreviewData.container)
@@ -453,12 +566,21 @@ private enum ProfilePreviewData {
     }()
 
     static func medication(_ frequency: Frequency, _ timing: MealTiming,
-                           halves: Int = 4, firstHour: Int = 8) -> Medication {
-        let start = Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now
+                           halves: Int = 4, firstHour: Int = 8,
+                           course: CourseDuration = .standard, daysAgo: Int = 2,
+                           withPhoto: Bool = false) -> Medication {
+        let start = Calendar.current.date(byAdding: .day, value: -daysAgo, to: .now) ?? .now
+        // A plain coloured block standing in for a box photo.
+        let photo = withPhoto
+            ? UIGraphicsImageRenderer(size: CGSize(width: 400, height: 260)).jpegData(withCompressionQuality: 0.8) {
+                UIColor.systemTeal.setFill()
+                $0.fill(CGRect(x: 0, y: 0, width: 400, height: 260))
+            }
+            : Data()
         let medication = Medication(
             name: "Panadol", strength: "500 mg", mealTiming: timing, pillCount: PillCount(halves: halves),
-            frequency: frequency, firstDoseMinute: firstHour * 60, courseDuration: .standard,
-            startDate: start, photoData: Data(), thumbnailData: Data()
+            frequency: frequency, firstDoseMinute: firstHour * 60, courseDuration: course,
+            startDate: start, photoData: photo, thumbnailData: photo
         )
         container.mainContext.insert(medication)
         return medication

@@ -5,9 +5,10 @@
 //  ViewModel: History screen (past days, newest first, with every dose taken or missed).
 //
 //  Rules
-//  - One section per day, from today back to the first medicine's start.
-//  - Past days: every scheduled dose, taken (with the time) or missed.
-//  - Today: only the doses already taken; the rest are still on Home.
+//  - A dose comes here once it has left Home: today's doses from tomorrow, and a finished
+//    course's last day 24 hours after its last dose (while it's greyed on Home it isn't here).
+//  - One section per day, from yesterday back to the first medicine's start.
+//  - Every scheduled dose, taken (with the time) or missed.
 //  - "As needed" doses are listed when taken, and don't count in "taken / total".
 //  - A dose scheduled before the medicine was added isn't counted as missed.
 //
@@ -74,11 +75,11 @@ final class HistoryViewModel {
     /// Days with at least one entry, newest first.
     func days(for medications: [Medication]) -> [Day] {
         let todayStart = calendar.startOfDay(for: today)
-        guard let firstStart = medications.map(\.startDate).min() else { return [] }
-        var day = todayStart
+        guard let firstStart = medications.map(\.startDate).min(),
+              var day = calendar.date(byAdding: .day, value: -1, to: todayStart) else { return [] }
         var result: [Day] = []
         while day >= calendar.startOfDay(for: firstStart) {
-            if let section = makeDay(day, isToday: day == todayStart, medications: medications) {
+            if let section = makeDay(day, medications: medications) {
                 result.append(section)
             }
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
@@ -96,10 +97,9 @@ final class HistoryViewModel {
         return calendar.isDate(day.date, inSameDayAs: yesterday)
     }
 
-    /// Only today's taken doses can be marked not taken (the dose then goes back on Home).
+    /// Any taken dose can be corrected to "not taken" (it then shows as missed).
     func canMarkNotTaken(_ entry: Entry) -> Bool {
-        guard let log = entry.log else { return false }
-        return calendar.isDate(entry.time, inSameDayAs: today) || calendar.isDate(log.takenAt, inSameDayAs: today)
+        entry.log != nil
     }
 
     // MARK: Intents
@@ -121,19 +121,31 @@ final class HistoryViewModel {
 
     // MARK: Private
 
-    private func makeDay(_ day: Date, isToday: Bool, medications: [Medication]) -> Day? {
+    /// A finished course stays greyed on Home for 24 hours after its last dose; until then,
+    /// that last day isn't in History yet.
+    private func isStillOnHome(_ medication: Medication, on day: Date) -> Bool {
+        guard !medication.isActive(on: today, calendar: calendar),
+              let lastLog = medication.doseLogs.max(by: { $0.takenAt < $1.takenAt }),
+              today.timeIntervalSince(lastLog.takenAt) < HomeViewModel.finishedCourseHold else { return false }
+        return day >= calendar.startOfDay(for: lastLog.day)
+    }
+
+    private func makeDay(_ day: Date, medications: [Medication]) -> Day? {
         var entries: [Entry] = []
         var takenCount = 0
         var totalCount = 0
-        for medication in medications {
+        for medication in medications where !isStillOnHome(medication, on: day) {
             // Scheduled doses whose time falls on this day (a 2 AM dose belongs to the night before's schedule).
-            for dose in medication.doses(dueOn: day, calendar: calendar) where dose.time >= medication.startDate {
+            // `doses(dueOn:)` already leaves out doses from before the medicine was added, with the same
+            // one-hour grace as Home. (Filtering on the exact add time here dropped a first dose "now",
+            // which is a few seconds earlier, so it was taken on Home but missing from History.)
+            for dose in medication.doses(dueOn: day, calendar: calendar) {
                 totalCount += 1
                 if dose.isTaken, let log = medication.log(for: dose, calendar: calendar) {
                     takenCount += 1
                     entries.append(Entry(id: dose.id, medication: medication,
                                          kind: .taken(log, scheduledTime: dose.time)))
-                } else if !isToday {
+                } else {
                     entries.append(Entry(id: dose.id, medication: medication,
                                          kind: .missed(scheduledTime: dose.time)))
                 }

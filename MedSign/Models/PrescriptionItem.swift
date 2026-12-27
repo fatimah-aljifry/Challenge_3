@@ -17,8 +17,10 @@ nonisolated struct PrescriptionItem: Identifiable, Hashable, Sendable {
 
     let id = UUID()
     var name: String
-    var mealTiming: MealTiming
-    var pillCount: PillCount
+    /// `nil` when the prescription doesn't say; the form then asks for it.
+    var mealTiming: MealTiming?
+    /// `nil` when the prescription doesn't say; the form then asks for it.
+    var pillCount: PillCount?
     var frequency: Frequency
     var courseDuration: CourseDuration
     var needsReview: Set<Field>

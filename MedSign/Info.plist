@@ -17,6 +17,10 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>MedSign uses the camera to take a photo of the medicine box and check that it matches your medicine.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAlarmKitUsageDescription</key>
 	<string>MedSign shows a full-screen alarm with vibration when it's time to take your medicine, even in Silent mode.</string>
 </dict>

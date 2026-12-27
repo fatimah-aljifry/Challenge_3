@@ -17,7 +17,7 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@, %2$@"
           }
         },
@@ -34,13 +34,13 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "%1$lld / %2$lld"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$lld / %2$lld"
           }
         }
@@ -54,37 +54,37 @@
             "plural" : {
               "few" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld أيام"
                 }
               },
               "many" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld يومًا"
                 }
               },
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "يوم واحد"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld يوم"
                 }
               },
               "two" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "يومان"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld يوم"
                 }
               }
@@ -96,19 +96,19 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld day"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld days"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld days"
                 }
               }
@@ -125,37 +125,37 @@
             "plural" : {
               "few" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld أشهر"
                 }
               },
               "many" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld شهرًا"
                 }
               },
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "شهر واحد"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld شهر"
                 }
               },
               "two" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "شهران"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld شهر"
                 }
               }
@@ -167,19 +167,19 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld month"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld months"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld months"
                 }
               }
@@ -199,7 +199,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$lld of %2$lld doses taken"
           }
         }
@@ -210,7 +210,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تم تناول %1$lld من أصل %#@doses@ اليوم"
           },
           "substitutions" : {
@@ -221,37 +221,37 @@
                 "plural" : {
                   "few" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg جرعات"
                     }
                   },
                   "many" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg جرعة"
                     }
                   },
                   "one" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg جرعة"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg جرعة"
                     }
                   },
                   "two" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg جرعتين"
                     }
                   },
                   "zero" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg جرعة"
                     }
                   }
@@ -262,7 +262,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "%1$lld of %#@doses@ taken today"
           },
           "substitutions" : {
@@ -273,19 +273,19 @@
                 "plural" : {
                   "one" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg dose"
                     }
                   },
                   "other" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg doses"
                     }
                   },
                   "zero" : {
                     "stringUnit" : {
-                      "state" : "machine_translated",
+                      "state" : "translated",
                       "value" : "%arg doses"
                     }
                   }
@@ -304,37 +304,37 @@
             "plural" : {
               "few" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld حبات"
                 }
               },
               "many" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld حبة"
                 }
               },
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "حبة واحدة"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld حبة"
                 }
               },
               "two" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "حبتان"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld حبة"
                 }
               }
@@ -346,19 +346,19 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld pill"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld pills"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld pills"
                 }
               }
@@ -375,37 +375,37 @@
             "plural" : {
               "few" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld أسابيع"
                 }
               },
               "many" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld أسبوعًا"
                 }
               },
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "أسبوع واحد"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld أسبوع"
                 }
               },
               "two" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "أسبوعان"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld أسبوع"
                 }
               }
@@ -417,34 +417,23 @@
             "plural" : {
               "one" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld week"
                 }
               },
               "other" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld weeks"
                 }
               },
               "zero" : {
                 "stringUnit" : {
-                  "state" : "machine_translated",
+                  "state" : "translated",
                   "value" : "%lld weeks"
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "×%lld" : {
-      "comment" : "How many times an as-needed medicine was taken today, e.g. ×2\nPill count tag when there are more than 3 pills, e.g. ×5",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "×%lld"
           }
         }
       }
@@ -454,7 +443,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "إضافة دواء"
           }
         }
@@ -465,8 +454,19 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "بعد الأكل"
+          }
+        }
+      }
+    },
+    "All doses taken" : {
+      "comment" : "Accessibility label for a medicine with every dose taken today",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم أخذ كل الجرعات"
           }
         }
       }
@@ -476,7 +476,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "عند الحاجة"
           }
         }
@@ -498,7 +498,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "قبل الأكل"
           }
         }
@@ -509,8 +509,19 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "قبل النوم"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "comment" : "Button that closes the delete question without deleting",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "إلغاء"
           }
         }
       }
@@ -526,14 +537,13 @@
         }
       }
     },
-    "Choose PDF" : {
-      "comment" : "Prescription option: pick the Wasfaty PDF file",
-      "extractionState" : "stale",
+    "Choose" : {
+      "comment" : "Form row value before the pharmacist picks one (required)",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "اختيار ملف PDF"
+            "state" : "translated",
+            "value" : "اختر"
           }
         }
       }
@@ -564,7 +574,7 @@
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Day %1$lld of %2$lld"
           }
         },
@@ -581,7 +591,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "أيام"
           }
         }
@@ -613,7 +623,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "جرعة"
           }
         }
@@ -624,7 +634,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تم أخذ الجرعة"
           }
         }
@@ -646,7 +656,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "المدة"
           }
         }
@@ -657,8 +667,30 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "وحدة المدة"
+          }
+        }
+      }
+    },
+    "Edit" : {
+      "comment" : "Opens the form to change a saved medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل"
+          }
+        }
+      }
+    },
+    "Edit medicine" : {
+      "comment" : "Title of the screen that changes a saved medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تعديل الدواء"
           }
         }
       }
@@ -668,7 +700,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "على معدة فارغة"
           }
         }
@@ -685,12 +717,23 @@
         }
       }
     },
+    "Every 12 hours" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل ١٢ ساعة"
+          }
+        }
+      }
+    },
     "Every 4 hours" : {
       "comment" : "How often option",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "كل ٤ ساعات"
           }
         }
@@ -701,7 +744,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "كل ٦ ساعات"
           }
         }
@@ -712,19 +755,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "كل ٨ ساعات"
-          }
-        }
-      }
-    },
-    "Every 12 hours" : {
-      "comment" : "How often option",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "كل ١٢ ساعة"
           }
         }
       }
@@ -751,20 +783,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "٤ مرات يوميًا"
-          }
-        }
-      }
-    },
-    "g" : {
-      "comment" : "Strength unit: gram",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "غ"
           }
         }
       }
@@ -774,7 +794,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "نصف حبة"
           }
         }
@@ -785,7 +805,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "مرحبًا أيها الصيدلي، أنا شخص أصم. يرجى تعبئة بيانات دوائي معي."
           }
         }
@@ -807,7 +827,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "المدة"
           }
         }
@@ -818,7 +838,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الكمية"
           }
         }
@@ -829,20 +849,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "عدد المرات"
-          }
-        }
-      }
-    },
-    "international unit" : {
-      "comment" : "Strength unit: international unit",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "وحدة دولية"
           }
         }
       }
@@ -858,41 +866,6 @@
         }
       }
     },
-    "IU" : {
-      "comment" : "Strength unit symbol: international unit",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "وحدة دولية"
-          }
-        }
-      }
-    },
-    "Language" : {
-      "comment" : "Accessibility label for the EN | ع language switch",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اللغة"
-          }
-        }
-      }
-    },
-    "Log a dose" : {
-      "comment" : "Button that records taking an as-needed medicine",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "تسجيل جرعة"
-          }
-        }
-      }
-    },
     "Mark dose taken" : {
       "localizations" : {
         "ar" : {
@@ -903,25 +876,35 @@
         }
       }
     },
+    "Marked not taken" : {
+      "comment" : "Confirmation after un-checking a dose on Home",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم إلغاء تسجيل الجرعة"
+          }
+        }
+      }
+    },
+    "Marks the last dose as not taken" : {
+      "comment" : "Accessibility hint for the grey check of a medicine that's done",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يلغي تسجيل آخر جرعة"
+          }
+        }
+      }
+    },
     "Marks the next dose as taken" : {
       "comment" : "Accessibility hint for the dose circle",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "يضع علامة على الجرعة التالية كمأخوذة"
-          }
-        }
-      }
-    },
-    "mcg" : {
-      "comment" : "Strength unit: microgram",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "مكغ"
           }
         }
       }
@@ -941,14 +924,25 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الدواء %1$lld من %2$lld"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Medicine %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Medicine box photo" : {
+      "comment" : "Medicine profile: button that opens the box photo full screen",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صورة علبة الدواء"
           }
         }
       }
@@ -958,44 +952,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "اسم الدواء"
-          }
-        }
-      }
-    },
-    "Medicines you add will appear here." : {
-      "comment" : "Home empty state description",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ستظهر الأدوية المُضافة هنا."
-          }
-        }
-      }
-    },
-    "mEq" : {
-      "comment" : "Strength unit: milliequivalent",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ملي مكافئ"
-          }
-        }
-      }
-    },
-    "mg" : {
-      "comment" : "Strength unit: milligram",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ملغ"
           }
         }
       }
@@ -1011,24 +969,12 @@
         }
       }
     },
-    "mL" : {
-      "comment" : "Strength unit: milliliter",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "مل"
-          }
-        }
-      }
-    },
     "Months" : {
       "comment" : "How long unit switch",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "أشهر"
           }
         }
@@ -1050,7 +996,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "أدويتي"
           }
         }
@@ -1061,7 +1007,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "دواء جديد"
           }
         }
@@ -1105,20 +1051,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "لم يتم العثور على أدوية. حاول مرة أخرى، أو أضف الدواء مع الصيدلي."
-          }
-        }
-      }
-    },
-    "No medicines yet" : {
-      "comment" : "Home empty state title",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "لا توجد أدوية بعد"
           }
         }
       }
@@ -1149,7 +1083,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "حسنًا"
           }
         }
@@ -1171,8 +1105,19 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "مرة يوميًا"
+          }
+        }
+      }
+    },
+    "Opens the photo to zoom in" : {
+      "comment" : "Medicine profile: hint for the box photo button",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يفتح الصورة لتكبيرها"
           }
         }
       }
@@ -1182,7 +1127,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الصيدلي"
           }
         }
@@ -1193,7 +1138,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الوصفة الطبية"
           }
         }
@@ -1204,7 +1149,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "جارٍ قراءة وصفتك الطبية…"
           }
         }
@@ -1235,7 +1180,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "إعادة التقاط صورة علبة الدواء"
           }
         }
@@ -1246,7 +1191,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "حفظ الدواء"
           }
         }
@@ -1279,7 +1224,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "حدث خطأ ما"
           }
         }
@@ -1290,43 +1235,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "إيقاف"
-          }
-        }
-      }
-    },
-    "Strength" : {
-      "comment" : "Placeholder for the strength number field",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "التركيز"
-          }
-        }
-      }
-    },
-    "Strength unit" : {
-      "comment" : "Accessibility label for the strength unit wheel",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "وحدة التركيز"
-          }
-        }
-      }
-    },
-    "Switches between English and Arabic" : {
-      "comment" : "Accessibility hint for the language switch",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
             "state" : "translated",
-            "value" : "يبدّل بين الإنجليزية والعربية"
+            "value" : "إيقاف"
           }
         }
       }
@@ -1336,7 +1246,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "التقاط صورة لعلبة الدواء"
           }
         }
@@ -1391,7 +1301,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "الكاميرا غير متاحة على هذا الجهاز."
           }
         }
@@ -1402,7 +1312,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تعذَّر حفظ الصورة. يرجى التقاطها مرة أخرى."
           }
         }
@@ -1413,7 +1323,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تعذّر فتح هذا الملف. يرجى اختيار ملف PDF للوصفة الطبية."
           }
         }
@@ -1424,7 +1334,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "٣ مرات يوميًا"
           }
         }
@@ -1435,7 +1345,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "حان وقت دوائك"
           }
         }
@@ -1446,7 +1356,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "اليوم"
           }
         }
@@ -1457,7 +1367,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "مرتان يوميًا"
           }
         }
@@ -1468,44 +1378,8 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "تراجع"
-          }
-        }
-      }
-    },
-    "unit" : {
-      "comment" : "Strength unit: unit",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "وحدة"
-          }
-        }
-      }
-    },
-    "units" : {
-      "comment" : "Strength unit symbol: unit",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "وحدات"
-          }
-        }
-      }
-    },
-    "Wasfaty prescription file" : {
-      "comment" : "Subtitle of the Choose PDF option",
-      "extractionState" : "stale",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "ملف وصفة وصفتي"
           }
         }
       }
@@ -1515,7 +1389,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "أسابيع"
           }
         }
@@ -1526,7 +1400,7 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
+            "state" : "translated",
             "value" : "التوقيت"
           }
         }
@@ -1539,6 +1413,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أمس"
+          }
+        }
+      }
+    },
+    "×%lld" : {
+      "comment" : "How many times an as-needed medicine was taken today, e.g. ×2\nPill count tag when there are more than 3 pills, e.g. ×5",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
           }
         }
       }

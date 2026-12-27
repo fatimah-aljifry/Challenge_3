@@ -21,7 +21,13 @@ final class HomeViewModel {
         case asNeeded(takenToday: Int)
         /// No dose today ("once a week"); shows the day of the next dose.
         case upcoming(Date)
+        /// Every dose of the day taken: greyed at the bottom until the next day's doses start.
+        /// After a course's final dose it stays 24 hours, then the medicine is only in History.
+        case complete
     }
+
+    /// How long a finished course stays on Home (greyed) after its last dose.
+    static let finishedCourseHold: TimeInterval = 24 * 60 * 60
 
     struct Row: Identifiable {
         let medication: Medication
@@ -46,10 +52,29 @@ final class HomeViewModel {
         case prescription
     }
 
-    /// The last dose checked off, offered for "Undo" for a few seconds.
+    /// The last change to a dose, offered for "Undo" for a few seconds.
     struct PendingUndo: Identifiable {
+        enum Change {
+            /// A dose was checked off; Undo removes it again.
+            case taken(DoseLog)
+            /// A dose was marked not taken; Undo puts it back as it was.
+            case notTaken(Medication, slotIndex: Int?, day: Date, takenAt: Date)
+        }
+
         let id = UUID()
-        let log: DoseLog
+        let change: Change
+
+        /// The log Undo would remove (only for a dose just checked off).
+        var log: DoseLog? {
+            if case .taken(let log) = change { log } else { nil }
+        }
+
+        var medication: Medication? {
+            switch change {
+            case .taken(let log): log.medication
+            case .notTaken(let medication, _, _, _): medication
+            }
+        }
     }
 
     /// How long "Undo" stays on screen.
@@ -94,18 +119,21 @@ final class HomeViewModel {
 
     // MARK: Derived
 
-    /// Today's medicines that still need something: due ones in time order, then "as needed",
-    /// then "once a week" ones waiting for their day.
-    /// - Once every dose of the day is taken, the medicine leaves Home (it's listed in History).
-    /// - The count starts again every day, so a medicine finished today is due again tomorrow.
+    /// Today's medicines: due ones in time order, then "as needed", then "once a week" ones
+    /// waiting for their day, then the ones already done today (greyed).
+    /// - Once every dose of the day is taken, the row greys out and moves to the bottom.
+    ///   The count starts again every day, so it's due again tomorrow.
+    /// - After a course's final dose, the greyed row stays 24 hours, then it's only in History.
     /// With nothing left, Home shows the empty page (the medicine jar).
     func rows(for medications: [Medication]) -> [Row] {
         medications
             .compactMap { medication in
                 // In its course today, or a late-night dose from its last day is due today.
-                guard medication.isActive(on: today, calendar: calendar)
-                    || !medication.doses(dueOn: today, calendar: calendar).isEmpty else { return nil }
-                return makeRow(for: medication)
+                if medication.isActive(on: today, calendar: calendar)
+                    || !medication.doses(dueOn: today, calendar: calendar).isEmpty {
+                    return makeRow(for: medication)
+                }
+                return finishedCourseRow(for: medication)
             }
             .sorted { Self.isOrderedBefore($0, $1) }
     }
@@ -138,12 +166,22 @@ final class HomeViewModel {
     /// Changes whenever something that affects the alarms changes: a medicine, a taken dose, or the day.
     func alarmSyncKey(for medications: [Medication]) -> String {
         let day = Int(calendar.startOfDay(for: today).timeIntervalSince1970)
-        let medicines = medications.map { "\($0.id.uuidString):\($0.doseLogs.count)" }.joined(separator: ",")
+        // Includes what an edit can change (times, how often, how long, what the alarm shows).
+        let medicines = medications.map { medication in
+            "\(medication.id.uuidString):\(medication.doseLogs.count):\(medication.firstDoseMinute):"
+                + "\(medication.frequency.rawValue):\(medication.courseDuration):"
+                + "\(medication.mealTiming.rawValue):\(medication.pillCount):\(medication.name)"
+        }.joined(separator: ",")
         return "\(day)|\(medicines)"
     }
 
     /// Tapping a row's circle / pie: the next due dose today is marked taken.
+    /// Tapping the grey ✓ of a row that's done: its last dose is marked not taken.
     func statusTapped(_ row: Row, in context: ModelContext) {
+        if row.status == .complete {
+            markNotTaken(row, in: context)
+            return
+        }
         guard let dose = row.medication.nextDueDose(on: today, calendar: calendar) else { return }
         // Logged against the dose's own schedule day (an 8 AM dose can belong to yesterday's schedule).
         let log = row.medication.logDose(slotIndex: dose.slotIndex, on: dose.day, calendar: calendar)
@@ -151,15 +189,60 @@ final class HomeViewModel {
             context.delete(log)
             return
         }
-        pendingUndo = PendingUndo(log: log)
+        pendingUndo = PendingUndo(change: .taken(log))
     }
 
-    /// Removes the dose that was just checked off.
+    /// Reverses the last change: removes a dose just checked off, or puts back one just marked not taken.
     func undoTapped(in context: ModelContext) {
         guard let pendingUndo else { return }
         self.pendingUndo = nil
-        context.delete(pendingUndo.log)
+        switch pendingUndo.change {
+        case .taken(let log):
+            context.delete(log)
+        case .notTaken(let medication, let slotIndex, let day, let takenAt):
+            medication.logDose(slotIndex: slotIndex, on: day, takenAt: takenAt, calendar: calendar)
+        }
         save(context)
+    }
+
+    // MARK: Not taken (swipe)
+
+    /// A row can be swiped to "Not taken" once a dose was taken today.
+    func canMarkNotTaken(_ row: Row) -> Bool {
+        lastLog(for: row) != nil
+    }
+
+    func markNotTakenSwiped(_ row: Row, in context: ModelContext) {
+        markNotTaken(row, in: context)
+    }
+
+    /// Removes the most recent dose taken today: the row goes back to due (and un-greys),
+    /// and its alarm comes back on the next sync if the time is still ahead.
+    /// "Marked not taken · Undo" then shows for a few seconds.
+    private func markNotTaken(_ row: Row, in context: ModelContext) {
+        guard let log = lastLog(for: row) else { return }
+        let change = PendingUndo.Change.notTaken(row.medication, slotIndex: log.slotIndex,
+                                                 day: log.day, takenAt: log.takenAt)
+        context.delete(log)
+        guard save(context) else { return }
+        pendingUndo = PendingUndo(change: change)
+    }
+
+    /// The dose a "Not taken" swipe removes: the latest one counted on Home today, or for a
+    /// finished course's greyed row, its final dose (which may have been taken yesterday).
+    private func lastLog(for row: Row) -> DoseLog? {
+        let medication = row.medication
+        if row.status == .complete && row.doses.isEmpty {
+            return medication.doseLogs.max { $0.takenAt < $1.takenAt }
+        }
+
+        let scheduled = medication.doses(dueOn: today, calendar: calendar)
+            .filter(\.isTaken)
+            .compactMap { medication.log(for: $0, calendar: calendar) }
+        let asNeeded = medication.doseLogs.filter {
+            $0.slotIndex == nil && calendar.isDate($0.day, inSameDayAs: today)
+        }
+        return (scheduled + asNeeded).max { $0.takenAt < $1.takenAt }
     }
 
     // MARK: History
@@ -183,7 +266,7 @@ final class HomeViewModel {
     func deleteConfirmed(in context: ModelContext) {
         guard let medication = medicationToDelete else { return }
         medicationToDelete = nil
-        if pendingUndo?.log.medication === medication { pendingUndo = nil }
+        if pendingUndo?.medication === medication { pendingUndo = nil }
         context.delete(medication)
         save(context)
     }
@@ -269,12 +352,22 @@ final class HomeViewModel {
                 .map { Row(medication: medication, status: .upcoming($0), doses: []) }
         }
         let taken = doses.filter(\.isTaken).count
-        // Every dose taken today: off Home, into History.
-        guard taken < doses.count else { return nil }
+        // Every dose taken today: greyed at the bottom until tomorrow's doses start.
+        guard taken < doses.count else {
+            return Row(medication: medication, status: .complete, doses: doses)
+        }
         let status: DoseStatus = taken == 0
             ? .pending(total: doses.count)
             : .partial(taken: taken, total: doses.count)
         return Row(medication: medication, status: status, doses: doses)
+    }
+
+    /// A course that has ended: still shown greyed for 24 hours after its last taken dose.
+    private func finishedCourseRow(for medication: Medication) -> Row? {
+        guard medication.frequency.isScheduled,
+              let lastTaken = medication.doseLogs.map(\.takenAt).max(),
+              today.timeIntervalSince(lastTaken) < Self.finishedCourseHold else { return nil }
+        return Row(medication: medication, status: .complete, doses: [])
     }
 
     /// Still-due medicines by their time of day (first dose), then "as needed", also by time.
@@ -293,6 +386,7 @@ final class HomeViewModel {
         case .pending, .partial: 0
         case .asNeeded: 1
         case .upcoming: 2
+        case .complete: 3
         }
     }
 }

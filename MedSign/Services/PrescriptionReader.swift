@@ -30,11 +30,13 @@ nonisolated enum PrescriptionReader {
         var errorDescription: String? {
             switch self {
             case .unreadableFile:
-                String(localized: "This file couldn't be opened. Please choose the prescription PDF.",
-                       comment: "Error when the chosen prescription file can't be read")
+                AppLanguage.current.string(LocalizedStringResource(
+                    "This file couldn't be opened. Please choose the prescription PDF.",
+                    comment: "Error when the chosen prescription file can't be read"))
             case .noMedicines:
-                String(localized: "No medicines were found. Try again, or add the medicine with your pharmacist.",
-                       comment: "Error when no medicine table is found in the prescription")
+                AppLanguage.current.string(LocalizedStringResource(
+                    "No medicines were found. Try again, or add the medicine with your pharmacist.",
+                    comment: "Error when no medicine table is found in the prescription"))
             }
         }
     }

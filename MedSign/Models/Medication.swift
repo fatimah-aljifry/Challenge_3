@@ -67,6 +67,9 @@ final class Medication {
 // MARK: - Schedule
 
 extension Medication {
+    /// How long before the medicine was added a dose can be and still be due (1 hour).
+    static let addedLateGrace: TimeInterval = 60 * 60
+
     /// `true` from the start day until (not including) the day the course ends.
     func isActive(on date: Date, calendar: Calendar = .current) -> Bool {
         let day = calendar.startOfDay(for: date)
@@ -81,8 +84,12 @@ extension Medication {
         guard isActive(on: date, calendar: calendar), isDoseDay(date, calendar: calendar) else { return [] }
         let day = calendar.startOfDay(for: date)
         let taken = takenSlots(on: day, calendar: calendar)
+        // Doses from before the medicine was added aren't owed (added at 3 PM → no 8 AM dose that day).
+        // One that was due within the last hour still counts: the patient may take it straight away.
+        let firstOwedTime = startDate.addingTimeInterval(-Self.addedLateGrace)
         return frequency.doseOffsetsInMinutes.enumerated().compactMap { index, offset in
-            guard let time = calendar.date(byAdding: .minute, value: firstDoseMinute + offset, to: day) else {
+            guard let time = calendar.date(byAdding: .minute, value: firstDoseMinute + offset, to: day),
+                  time >= firstOwedTime else {
                 return nil
             }
             return ScheduledDose(medicationID: id, day: day, slotIndex: index, time: time,

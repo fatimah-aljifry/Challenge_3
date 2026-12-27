@@ -4,6 +4,7 @@ import SwiftUI
 
 @main struct MyApp: App {
     init() {
+        AppLanguage.clearOldSwitchChoice()
         #if DEBUG
         MedSignStore.resetIfRequested()
         #endif

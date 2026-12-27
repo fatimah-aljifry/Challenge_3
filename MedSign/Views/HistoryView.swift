@@ -48,7 +48,8 @@ struct HistoryView: View {
                                                     Image(systemName: "arrow.uturn.backward")
                                                 }
                                             }
-                                            .tint(.orange)
+                                            // The app's yellow (the old sign-language icon's colour).
+                                            .tint(Color(.signAccent))
                                         }
                                     }
                             }
@@ -62,6 +63,8 @@ struct HistoryView: View {
         }
         .navigationTitle(Text("History", comment: "History screen title, and the label of the button that opens it"))
         .navigationBarTitleDisplayMode(.large)
+        // Back button shows only the arrow: iOS would write "Back" in the launch language, not the chosen one.
+        .toolbarRole(.editor)
         .toolbarVisibility(.visible, for: .navigationBar)
         .onAppear { viewModel.refreshDate() }
         .alert(

@@ -18,19 +18,23 @@ final class MedicineFormViewModel {
     /// Longest side of the list/widget thumbnail, in pixels.
     private static let thumbnailMaxPixelSize: CGFloat = 240
     private static let jpegQuality: CGFloat = 0.8
-    private static let defaultFirstDoseMinute = 8 * 60
+    /// The First dose wheel opens on the current time, rounded to this many minutes.
+    private static let firstDoseRoundingMinutes = 5
 
     // MARK: Fields
 
     var name = ""
-    var mealTiming: MealTiming = .afterMeal
-    var pillCount: PillCount = .one {
+    /// Required: empty (`nil`) until picked, so the pharmacist always chooses it.
+    var mealTiming: MealTiming?
+    /// Required: empty (`nil`) until picked, so the pharmacist always chooses it.
+    var pillCount: PillCount? {
         didSet { needsReview.remove(.pillCount) }
     }
     var frequency: Frequency = .onceDaily {
         didSet { needsReview.remove(.frequency) }
     }
-    var firstDoseTime: Date
+    /// Optional, no default: left empty (`nil`), the first dose is when the medicine is saved.
+    var firstDoseTime: Date?
     private(set) var courseDuration: CourseDuration = .standard {
         didSet { needsReview.remove(.courseDuration) }
     }
@@ -92,23 +96,31 @@ final class MedicineFormViewModel {
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    /// Required: How often, How many and How long — they always hold a value (pickers with defaults).
-    /// Optional: photo, name, time and When. So ✓ only waits for a photo being processed or a save in progress.
-    var canSave: Bool { !isPreparingPhoto && !isSaving }
+    /// Required: the box photo, When and How many.
+    /// From a prescription, the photo must also match the medicine name (green ✓ on the photo).
+    /// Optional: name, How often, First dose and How long. How often and How long keep their
+    /// defaults; an empty First dose means the first dose is taken now (when it's saved).
+    var canSave: Bool {
+        guard !isPreparingPhoto, !isSaving, photo != nil, mealTiming != nil, pillCount != nil else { return false }
+        return !isFromPrescription || boxCheck == .matches
+    }
 
     /// "As needed" medicines have no first dose time.
     var showsFirstDoseTime: Bool { frequency.isScheduled }
 
     private let calendar: Calendar
 
+    /// The medicine being changed (from its profile's Edit button); `nil` when adding a new one.
+    private let editedMedication: Medication?
+    /// Editing keeps the saved photo unless a new one is taken.
+    private var isPhotoRetaken = false
+
+    var isEditing: Bool { editedMedication != nil }
+
     /// Pass a `prescriptionItem` to start with the values read from a prescription.
     init(prescriptionItem: PrescriptionItem? = nil, calendar: Calendar = .current) {
         self.calendar = calendar
-        self.firstDoseTime = calendar.date(
-            byAdding: .minute,
-            value: Self.defaultFirstDoseMinute,
-            to: calendar.startOfDay(for: .now)
-        ) ?? .now
+        self.editedMedication = nil
         if let prescriptionItem {
             name = prescriptionItem.name
             mealTiming = prescriptionItem.mealTiming
@@ -121,12 +133,44 @@ final class MedicineFormViewModel {
         }
     }
 
+    /// Edit: starts with the medicine's saved values (its profile's Edit button).
+    init(editing medication: Medication, calendar: Calendar = .current) {
+        self.calendar = calendar
+        self.editedMedication = medication
+        name = medication.name
+        mealTiming = medication.mealTiming
+        pillCount = medication.pillCount
+        frequency = medication.frequency
+        courseDuration = medication.courseDuration
+        if medication.frequency.isScheduled {
+            firstDoseTime = calendar.date(byAdding: .minute, value: medication.firstDoseMinute,
+                                          to: calendar.startOfDay(for: .now))
+        }
+        photo = UIImage(data: medication.photoData)
+    }
+
     // MARK: Intents
+
+    /// Opening the First dose wheel shows the current time selected, so that counts as choosing it.
+    func firstDoseWheelOpened() {
+        guard firstDoseTime == nil else { return }
+        let now = Date.now
+        let minute = calendar.component(.minute, from: now)
+        let step = Self.firstDoseRoundingMinutes
+        let rounded = (minute + step / 2) / step * step
+        firstDoseTime = calendar.date(byAdding: .minute, value: rounded - minute, to: now) ?? now
+    }
+
+    /// Opening the How many wheel shows 1 pill selected, so that counts as choosing it.
+    func pillCountWheelOpened() {
+        if pillCount == nil { pillCount = .one }
+    }
 
     func cameraTapped() {
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            errorMessage = String(localized: "The camera isn't available on this device.",
-                                  comment: "Error when the device has no camera, e.g. the simulator")
+            errorMessage = AppLanguage.current.string(LocalizedStringResource(
+                "The camera isn't available on this device.",
+                comment: "Error when the device has no camera, e.g. the simulator"))
             return
         }
         isCameraPresented = true
@@ -138,6 +182,7 @@ final class MedicineFormViewModel {
         let size = Self.fittedSize(of: image, maxPixelSize: Self.photoMaxPixelSize)
         let photo = await image.byPreparingThumbnail(ofSize: size) ?? image
         self.photo = photo
+        isPhotoRetaken = true
         isPreparingPhoto = false
         await readBox(photo)
     }
@@ -156,11 +201,15 @@ final class MedicineFormViewModel {
 
     /// Saves the medicine into `context`. Returns `true` on success so the view can dismiss.
     func save(in context: ModelContext) async -> Bool {
-        guard canSave else { return false }
+        guard canSave, let mealTiming, let pillCount else { return false }
         isSaving = true
         defer { isSaving = false }
 
-        // The photo is optional; without one, empty data is stored and Home shows a placeholder.
+        if let editedMedication {
+            return await saveChanges(to: editedMedication, mealTiming: mealTiming, pillCount: pillCount, in: context)
+        }
+
+        // Required by the form; kept optional here for medicines saved before it was required.
         var photoData = Data()
         var thumbnailData = Data()
         if let photo {
@@ -168,8 +217,9 @@ final class MedicineFormViewModel {
             let thumbnail = await photo.byPreparingThumbnail(ofSize: thumbnailSize) ?? photo
             guard let encodedPhoto = photo.jpegData(compressionQuality: Self.jpegQuality),
                   let encodedThumbnail = thumbnail.jpegData(compressionQuality: Self.jpegQuality) else {
-                errorMessage = String(localized: "The photo couldn't be saved. Please take it again.",
-                                      comment: "Error when the box photo can't be encoded")
+                errorMessage = AppLanguage.current.string(LocalizedStringResource(
+                    "The photo couldn't be saved. Please take it again.",
+                    comment: "Error when the box photo can't be encoded"))
                 return false
             }
             photoData = encodedPhoto
@@ -182,7 +232,8 @@ final class MedicineFormViewModel {
             mealTiming: mealTiming,
             pillCount: pillCount,
             frequency: frequency,
-            firstDoseMinute: minuteOfDay(firstDoseTime),
+            // Left empty: the first dose is now, and the others follow from How often.
+            firstDoseMinute: minuteOfDay(firstDoseTime ?? .now),
             courseDuration: courseDuration,
             photoData: photoData,
             thumbnailData: thumbnailData
@@ -200,6 +251,40 @@ final class MedicineFormViewModel {
     }
 
     // MARK: Private
+
+    /// Edit: writes the form back into the medicine. Its start day and taken doses stay as they are;
+    /// Home re-books the alarms for the new times.
+    private func saveChanges(to medication: Medication, mealTiming: MealTiming, pillCount: PillCount,
+                             in context: ModelContext) async -> Bool {
+        if isPhotoRetaken, let photo {
+            let thumbnailSize = Self.fittedSize(of: photo, maxPixelSize: Self.thumbnailMaxPixelSize)
+            let thumbnail = await photo.byPreparingThumbnail(ofSize: thumbnailSize) ?? photo
+            guard let encodedPhoto = photo.jpegData(compressionQuality: Self.jpegQuality),
+                  let encodedThumbnail = thumbnail.jpegData(compressionQuality: Self.jpegQuality) else {
+                errorMessage = AppLanguage.current.string(LocalizedStringResource(
+                    "The photo couldn't be saved. Please take it again.",
+                    comment: "Error when the box photo can't be encoded"))
+                return false
+            }
+            medication.photoData = encodedPhoto
+            medication.thumbnailData = encodedThumbnail
+        }
+        medication.name = trimmedName
+        medication.mealTiming = mealTiming
+        medication.pillCount = pillCount
+        medication.frequency = frequency
+        // Left empty: the first dose is now, like a new medicine.
+        medication.firstDoseMinute = minuteOfDay(firstDoseTime ?? .now)
+        medication.courseDuration = courseDuration
+        do {
+            try context.save()
+            return true
+        } catch {
+            context.rollback()
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
 
     private func minuteOfDay(_ date: Date) -> Int {
         let components = calendar.dateComponents([.hour, .minute], from: date)

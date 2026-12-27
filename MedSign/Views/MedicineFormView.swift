@@ -36,12 +36,20 @@ struct MedicineFormView: View {
         self.onClose = onClose
     }
 
+    /// Edit: the same form, filled in with the medicine's saved values.
+    init(editing medication: Medication) {
+        _viewModel = State(initialValue: MedicineFormViewModel(editing: medication))
+        self.position = nil
+        self.onSaved = nil
+        self.onClose = nil
+    }
+
     var body: some View {
         NavigationStack {
             // Fixed layout — the whole form fits on one screen, so there's no scrolling.
             VStack(spacing: Layout.sectionSpacing) {
                 // The pharmacist note only; a form from a prescription has no banner.
-                if !viewModel.isFromPrescription {
+                if !viewModel.isFromPrescription && !viewModel.isEditing {
                     pharmacistBanner
                 }
                 cameraBox
@@ -173,10 +181,21 @@ struct MedicineFormView: View {
         Card {
             HStack(spacing: Layout.rowSpacing) {
                 RowIcon(systemImage: "cross.case")
-                TextField(text: $viewModel.name) {
-                    Text("Medicine name", comment: "Placeholder for the medicine name field")
-                }
+                // iOS puts its own placeholder on the side of the language the app launched in,
+                // so after the EN | ع switch it sat on the wrong side. The field has no placeholder
+                // of its own; the one below follows the chosen language.
+                TextField(text: $viewModel.name) { EmptyView() }
                 .fontWeight(.medium)
+                .accessibilityLabel(Text("Medicine name", comment: "Placeholder for the medicine name field"))
+                .overlay(alignment: .leading) {
+                    if viewModel.name.isEmpty {
+                        Text("Medicine name", comment: "Placeholder for the medicine name field")
+                            .fontWeight(.medium)
+                            .foregroundStyle(.tertiary)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .textInputAutocapitalization(.words)
                 .submitLabel(.done)
             }
@@ -188,10 +207,11 @@ struct MedicineFormView: View {
         Card {
             MenuRow(systemImage: "alarm",
                     title: Text("When", comment: "Form row: when to take the medicine"),
-                    value: Text(viewModel.mealTiming.title)) {
+                    value: viewModel.mealTiming.map { Text($0.title) } ?? Self.choosePrompt,
+                    isMissing: viewModel.mealTiming == nil) {
                 Picker(selection: $viewModel.mealTiming) {
                     ForEach(MealTiming.allCases) { timing in
-                        Text(timing.title).tag(timing)
+                        Text(timing.title).tag(Optional(timing))
                     }
                 } label: {
                     Text("When", comment: "Form row: when to take the medicine")
@@ -200,15 +220,17 @@ struct MedicineFormView: View {
             RowDivider()
             WheelRow(systemImage: "pill",
                      title: Text("How many", comment: "Form row: pills per dose"),
-                     value: Text(viewModel.pillCount.label)) {
+                     value: viewModel.pillCount.map { Text($0.label) } ?? Self.choosePrompt,
+                     isMissing: viewModel.pillCount == nil) {
                 Picker(selection: $viewModel.pillCount) {
                     ForEach(PillCount.steps, id: \.self) { count in
-                        Text(count.label).tag(count)
+                        Text(count.label).tag(Optional(count))
                     }
                 } label: {
                     Text("How many", comment: "Form row: pills per dose")
                 }
                 .pickerStyle(.wheel)
+                .onAppear { viewModel.pillCountWheelOpened() }
             }
             .needsReview(viewModel.needsReview.contains(.pillCount))
         }
@@ -237,12 +259,14 @@ struct MedicineFormView: View {
                 RowDivider()
                 WheelRow(systemImage: "alarm",
                          title: Text("First dose", comment: "Form row: time of the first dose of the day"),
-                         value: Text(viewModel.firstDoseTime, format: .dateTime.hour().minute())) {
-                    DatePicker(selection: $viewModel.firstDoseTime, displayedComponents: .hourAndMinute) {
+                         value: viewModel.firstDoseTime.map { Text($0, format: .dateTime.hour().minute()) }
+                            ?? Self.choosePrompt) { // Optional, so "Choose" stays grey.
+                    DatePicker(selection: firstDoseSelection, displayedComponents: .hourAndMinute) {
                         Text("First dose", comment: "Form row: time of the first dose of the day")
                     }
                     .datePickerStyle(.wheel)
                     .labelsHidden()
+                    .onAppear { viewModel.firstDoseWheelOpened() }
                 }
             }
             RowDivider()
@@ -297,13 +321,18 @@ struct MedicineFormView: View {
     // MARK: Helpers
 
     private var title: Text {
-        if let position {
+        if viewModel.isEditing {
+            Text("Edit medicine", comment: "Title of the screen that changes a saved medicine")
+        } else if let position {
             Text("Medicine \(position.number) of \(position.total)",
                  comment: "Form title when adding several medicines from a prescription, e.g. Medicine 1 of 2")
         } else {
             Text("New medicine", comment: "Title of the add medicine screen")
         }
     }
+
+    /// Value shown on a required row that hasn't been picked yet.
+    private static let choosePrompt = Text("Choose", comment: "Form row value before the pharmacist picks one (required)")
 
     /// Groups shown as separate sections in the "How often" menu.
     private static let frequencyGroups: [[Frequency]] = [
@@ -312,6 +341,14 @@ struct MedicineFormView: View {
         [.onceWeekly],
         [.asNeeded]
     ]
+
+    /// The wheel needs a time to show; it's only open after `firstDoseWheelOpened()` has set one.
+    private var firstDoseSelection: Binding<Date> {
+        Binding(
+            get: { viewModel.firstDoseTime ?? .now },
+            set: { viewModel.firstDoseTime = $0 }
+        )
+    }
 
     private var isShowingError: Binding<Bool> {
         Binding(
@@ -431,13 +468,14 @@ private struct MenuRow<MenuContent: View>: View {
     let systemImage: String
     let title: Text
     let value: Text
+    var isMissing = false
     @ViewBuilder let content: MenuContent
 
     var body: some View {
         Menu {
             content
         } label: {
-            RowLabel(systemImage: systemImage, title: title, value: value)
+            RowLabel(systemImage: systemImage, title: title, value: value, isMissing: isMissing)
         }
         .menuOrder(.fixed)
         .accessibilityLabel(title)
@@ -450,11 +488,12 @@ private struct WheelRow<WheelContent: View>: View {
     let systemImage: String
     let title: Text
     let value: Text
+    var isMissing = false
     @ViewBuilder let content: WheelContent
 
     var body: some View {
         WheelButton {
-            RowLabel(systemImage: systemImage, title: title, value: value)
+            RowLabel(systemImage: systemImage, title: title, value: value, isMissing: isMissing)
         } content: {
             content
         }
@@ -493,6 +532,7 @@ private struct RowLabel: View {
     let systemImage: String
     let title: Text
     let value: Text
+    var isMissing = false
 
     var body: some View {
         HStack(spacing: Layout.rowSpacing) {
@@ -501,7 +541,7 @@ private struct RowLabel: View {
             title
                 .foregroundStyle(Color.primary)
             Spacer(minLength: Layout.rowSpacing)
-            ValueLabel(value: value)
+            ValueLabel(value: value, isMissing: isMissing)
         }
         .frame(minHeight: Layout.rowHeight)
         .contentShape(.rect)
@@ -509,8 +549,10 @@ private struct RowLabel: View {
 }
 
 /// Trailing grey value with ⌃⌄, e.g. "After meal ⌃⌄".
+/// A required row not picked yet shows "Choose" in the brand colour.
 private struct ValueLabel: View {
     let value: Text
+    var isMissing = false
 
     var body: some View {
         HStack(spacing: 4) {
@@ -519,7 +561,8 @@ private struct ValueLabel: View {
             Image(systemName: "chevron.up.chevron.down")
                 .imageScale(.small)
         }
-        .foregroundStyle(Color.secondary)
+        .foregroundStyle(isMissing ? Color(.brandPrimary) : Color.secondary)
+        .fontWeight(isMissing ? .semibold : nil)
     }
 }
 
@@ -532,7 +575,7 @@ private struct ValueLabel: View {
     MedicineFormView(
         prescriptionItem: PrescriptionParser.item(
             medication: "isotretinoin 20 mg capsule, roaccutane, blister pack",
-            instructions: "20 mg, daily, Oral for 60 Day as needed"
+            instructions: "20 mg, daily, Oral for 60 Day"
         ),
         position: MedicineFormView.Position(number: 1, total: 2)
     )

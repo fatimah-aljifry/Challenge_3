@@ -33,10 +33,9 @@ nonisolated enum PrescriptionParser {
             needsReview.insert(.frequency) // e.g. "daily … as needed"
         }
 
-        let pillCount = pillCount(instructions: instructionText, medication: medicationText) ?? {
-            needsReview.insert(.pillCount)
-            return .one
-        }()
+        // When and How many are required on the form: if the prescription doesn't say, they stay
+        // empty ("Choose") so they're picked by hand instead of guessed.
+        let pillCount = pillCount(instructions: instructionText, medication: medicationText)
 
         var duration = CourseDuration.standard
         if let (found, isExact) = courseDuration(in: instructionText) {
@@ -48,7 +47,7 @@ nonisolated enum PrescriptionParser {
 
         return PrescriptionItem(
             name: name(from: medication),
-            mealTiming: mealTiming(in: instructionText) ?? .afterMeal,
+            mealTiming: mealTiming(in: instructionText),
             pillCount: pillCount,
             frequency: frequency,
             courseDuration: duration,

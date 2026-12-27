@@ -15,7 +15,6 @@ struct HomeView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Medication.startDate) private var medications: [Medication]
     @State private var viewModel = HomeViewModel()
-    @AppStorage(AppLanguage.storageKey) private var language = AppLanguage.system
     /// Links each row's photo to the full-screen photo, for the zoom transition.
     @Namespace private var photoZoom
 
@@ -47,7 +46,7 @@ struct HomeView: View {
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: Layout.rowSpacing) {
                     if let undo = viewModel.pendingUndo {
-                        undoBar
+                        undoBar(for: undo)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                             // Hides itself after a few seconds; restarts when another dose is checked off.
                             .task(id: undo.id) {
@@ -60,7 +59,12 @@ struct HomeView: View {
                 .animation(.smooth, value: viewModel.pendingUndo?.id)
             }
             .toolbarVisibility(.hidden, for: .navigationBar)
-            .sensoryFeedback(.success, trigger: viewModel.pendingUndo?.id) { _, new in new != nil }
+            // A buzz for each change: success when a dose is taken, a softer tap when it's undone.
+            .sensoryFeedback(trigger: viewModel.pendingUndo?.id) { _, new in
+                guard new != nil, let undo = viewModel.pendingUndo else { return nil }
+                if case .taken = undo.change { return .success }
+                return .impact(weight: .medium)
+            }
             .alert(
                 Text("Something went wrong", comment: "Error alert title"),
                 isPresented: isShowingError,
@@ -81,7 +85,9 @@ struct HomeView: View {
                 } label: {
                     Text("Delete", comment: "Button that deletes a medicine")
                 }
-                Button(role: .cancel) {}
+                Button(role: .cancel) {} label: {
+                    Text("Cancel", comment: "Button that closes the delete question without deleting")
+                }
             } message: { medication in
                 medication.name.isEmpty
                     ? Text("Its reminders will stop.", comment: "Message when deleting a medicine that has no name")
@@ -129,12 +135,20 @@ struct HomeView: View {
             if phase == .active { viewModel.refreshDate() }
         }
         // Re-books the alarms on launch and whenever a medicine is added or a dose is checked off / undone.
-        // …and when the language is switched, so the alarm text follows it.
-        .task(id: "\(viewModel.alarmSyncKey(for: medications))|\(language.rawValue)") {
+        // On launch also re-writes the alarm text in the phone's current language.
+        .task(id: viewModel.alarmSyncKey(for: medications)) {
             await viewModel.updateAlarms(for: medications)
         }
         .task {
             for await _ in NotificationCenter.default.notifications(named: UIApplication.significantTimeChangeNotification) {
+                viewModel.refreshDate()
+            }
+        }
+        // Once a minute, so a finished course leaves Home 24 hours after its last dose
+        // even if the app stays open.
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(60))
                 viewModel.refreshDate()
             }
         }
@@ -154,7 +168,6 @@ struct HomeView: View {
             }
             Spacer(minLength: Layout.rowSpacing)
             historyButton
-            LanguageSwitch()
         }
     }
 
@@ -196,6 +209,21 @@ struct HomeView: View {
             // Separator starts under the tags, like the design.
             .alignmentGuide(.listRowSeparatorLeading) { _ in Layout.photoSize + Layout.rowSpacing }
             .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+            // Swipe from the leading edge: undo the last dose taken today (same yellow button as History).
+            .swipeActions(edge: .leading, allowsFullSwipe: true) {
+                if viewModel.canMarkNotTaken(row) {
+                    Button {
+                        viewModel.markNotTakenSwiped(row, in: modelContext)
+                    } label: {
+                        Label {
+                            Text("Not taken", comment: "Button that marks the last dose as not taken")
+                        } icon: {
+                            Image(systemName: "arrow.uturn.backward")
+                        }
+                    }
+                    .tint(Color(.signAccent))
+                }
+            }
             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                 Button(role: .destructive) {
                     viewModel.deleteSwiped(row)
@@ -210,14 +238,27 @@ struct HomeView: View {
         }
     }
 
-    /// "Dose taken · Undo", shown for a few seconds after checking a dose off.
-    private var undoBar: some View {
+    /// "Dose taken · Undo" after checking a dose off, or "Marked not taken · Undo" after
+    /// tapping a done row's ✓ (or swiping it); shown for a few seconds.
+    private func undoBar(for undo: HomeViewModel.PendingUndo) -> some View {
         HStack(spacing: Layout.rowSpacing) {
-            Label {
-                Text("Dose taken", comment: "Confirmation after checking a dose off on Home")
-            } icon: {
-                Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+            Group {
+                switch undo.change {
+                case .taken:
+                    Label {
+                        Text("Dose taken", comment: "Confirmation after checking a dose off on Home")
+                    } icon: {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundStyle(.green)
+                    }
+                case .notTaken:
+                    Label {
+                        Text("Marked not taken", comment: "Confirmation after un-checking a dose on Home")
+                    } icon: {
+                        Image(systemName: "arrow.uturn.backward.circle.fill")
+                            .foregroundStyle(Color(.signAccent))
+                    }
+                }
             }
             .font(.subheadline.weight(.medium))
             Spacer(minLength: 0)
@@ -313,7 +354,7 @@ private enum Layout {
     static let pieInset: CGFloat = 1.5
     static let maxPillIcons = 3
     static let minimumTapSize: CGFloat = 44
-    /// Content height of the header's glass buttons (matches LanguageSwitch).
+    /// Content height of the header's glass buttons.
     static let headerButtonHeight: CGFloat = 32
     static let illustrationWidth: CGFloat = 300
     /// Extra tap area around the 36 pt status circle → 44 pt.
@@ -338,22 +379,107 @@ private struct TodayCard: View {
                     .monospacedDigit()
                     .foregroundStyle(.white)
             }
-            Spacer(minLength: Layout.rowSpacing)
-            // Circles when they fit; a progress bar for long days with many doses.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: Layout.doseDotSpacing) {
-                    ForEach(progress.doses) { dose in
-                        DoseDot(isTaken: dose.isTaken)
-                    }
-                }
-                ProgressView(value: Double(progress.takenCount), total: Double(max(progress.totalCount, 1)))
-                    .tint(.white)
-            }
-            .accessibilityHidden(true)
+            DoseBelt(doses: progress.doses)
+                .padding(.leading, Layout.rowSpacing)
+                .accessibilityHidden(true)
         }
         .padding(Layout.cardPadding)
         .background(Color(.brandPrimary), in: .rect(cornerRadius: Layout.cardCornerRadius))
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// One circle per dose. When they don't all fit, they move slowly past like a conveyor belt
+/// (looping, faded at the edges) instead of squeezing into a line.
+/// With Reduce Motion on, the belt stands still and can be swiped instead.
+private struct DoseBelt: View {
+    let doses: [ScheduledDose]
+
+    /// Belt speed, in points per second.
+    private static let speed: CGFloat = 16
+    private static let edgeFade: CGFloat = 16
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var dotsWidth: CGFloat = 0
+    @State private var availableWidth: CGFloat = 0
+    @State private var beltShift: CGFloat = 0
+
+    private var fits: Bool { dotsWidth <= availableWidth }
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: Layout.doseDotSize)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+            .overlay(alignment: .trailing) {
+                if fits {
+                    dots
+                } else if reduceMotion {
+                    ScrollView(.horizontal) { dots }
+                        .scrollIndicators(.hidden)
+                        .mask(fadedEdges)
+                } else {
+                    belt
+                }
+            }
+            // Measures the full row of circles, whether or not it fits.
+            .background(alignment: .trailing) {
+                dots
+                    .fixedSize()
+                    .hidden()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { dotsWidth = $0 }
+            }
+    }
+
+    private var dots: some View {
+        HStack(spacing: Layout.doseDotSpacing) {
+            ForEach(doses) { dose in
+                DoseDot(isTaken: dose.isTaken)
+            }
+        }
+    }
+
+    /// Two copies side by side sliding one copy's width, then starting again: at that moment the
+    /// second copy is exactly where the first started, so the loop has no visible jump.
+    private var belt: some View {
+        let cycle = dotsWidth + Layout.doseDotSpacing
+        return HStack(spacing: Layout.doseDotSpacing) {
+            beltCopy
+            beltCopy
+        }
+        .fixedSize()
+        .offset(x: -beltShift)
+        .frame(width: availableWidth, alignment: .leading)
+        // Laid out left to right so the loop is the same in both languages;
+        // in Arabic the circles are reversed so they still read from the right.
+        .environment(\.layoutDirection, .leftToRight)
+        .clipped()
+        .mask(fadedEdges)
+        .task(id: cycle) {
+            beltShift = 0
+            withAnimation(.linear(duration: Double(cycle / Self.speed)).repeatForever(autoreverses: false)) {
+                beltShift = cycle
+            }
+        }
+    }
+
+    private var beltCopy: some View {
+        HStack(spacing: Layout.doseDotSpacing) {
+            ForEach(layoutDirection == .rightToLeft ? Array(doses.reversed()) : doses) { dose in
+                DoseDot(isTaken: dose.isTaken)
+            }
+        }
+    }
+
+    private var fadedEdges: some View {
+        HStack(spacing: 0) {
+            LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing)
+                .frame(width: Self.edgeFade)
+            Color.black
+            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                .frame(width: Self.edgeFade)
+        }
     }
 }
 
@@ -385,13 +511,20 @@ private struct MedicineRow: View {
     /// Tapping the photo opens it full screen.
     let onPhotoTap: () -> Void
 
+    private var isComplete: Bool { row.status == .complete }
+
     var body: some View {
         HStack(spacing: Layout.rowSpacing) {
             photo
+                .grayscale(isComplete ? 1 : 0)
+                .opacity(isComplete ? 0.6 : 1)
             HStack(spacing: Layout.tagSpacing) {
                 TimingTag(timing: row.medication.mealTiming)
                 PillCountTag(count: row.medication.pillCount)
             }
+            // Done for today: fades to grey so the due ones stand out.
+            .grayscale(isComplete ? 1 : 0)
+            .opacity(isComplete ? 0.6 : 1)
             Spacer(minLength: 0)
             StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap)
         }
@@ -558,7 +691,7 @@ private struct StatusIndicator: View {
             Text(day, format: .dateTime.weekday(.abbreviated))
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.secondary)
-                .accessibilityLabel(Text("Next dose \(day.formatted(.dateTime.weekday(.wide)))",
+                .accessibilityLabel(Text("Next dose \(Text(day, format: .dateTime.weekday(.wide)))",
                                          comment: "Accessibility label for a weekly medicine's next dose day, e.g. Next dose Thursday"))
         case .asNeeded(let takenToday):
             // How many times it was taken today; nothing until the first dose.
@@ -568,6 +701,22 @@ private struct StatusIndicator: View {
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
+        case .complete:
+            // Tapping the ✓ marks the last dose not taken (with Undo in the bar).
+            Button {
+                onTap()
+            } label: {
+                Image(systemName: "checkmark.circle.fill")
+                    .resizable()
+                    .foregroundStyle(.white, Color(.systemGray2))
+                    .frame(width: Layout.statusSize, height: Layout.statusSize)
+                    .padding(Layout.tapAreaOutset)
+                    .contentShape(.circle)
+                    .padding(-Layout.tapAreaOutset)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("All doses taken", comment: "Accessibility label for a medicine with every dose taken today"))
+            .accessibilityHint(Text("Marks the last dose as not taken", comment: "Accessibility hint for the grey check of a medicine that's done"))
         }
     }
 
@@ -604,6 +753,11 @@ private struct DosePie: View {
         .modelContainer(HomePreviewData.container())
 }
 
+#Preview("Many doses") {
+    HomeView()
+        .modelContainer(HomePreviewData.container(busy: true))
+}
+
 #Preview("Arabic (RTL)") {
     HomeView()
         .modelContainer(HomePreviewData.container())
@@ -613,7 +767,8 @@ private struct DosePie: View {
 
 /// The design's sample day: 2 of 6 doses taken.
 private enum HomePreviewData {
-    static func container() -> ModelContainer {
+    /// `busy`: three more medicines every 4 hours, so the circles don't fit and move.
+    static func container(busy: Bool = false) -> ModelContainer {
         let container = try! ModelContainer(
             for: Medication.self, DoseLog.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
@@ -631,6 +786,8 @@ private enum HomePreviewData {
             let medication = Medication(
                 name: name, strength: "", mealTiming: timing, pillCount: PillCount(halves: pills * 2),
                 frequency: frequency, firstDoseMinute: hour * 60, courseDuration: .standard,
+                // Added yesterday, so all of today's doses are due.
+                startDate: Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now,
                 photoData: photo, thumbnailData: photo
             )
             context.insert(medication)
@@ -644,6 +801,11 @@ private enum HomePreviewData {
         add("Omeprazole", .threeTimesDaily, .emptyStomach, pills: 2, hour: 7, taken: [0], photo: photo(.systemTeal))
         add("Paracetamol", .onceDaily, .afterMeal, pills: 2, hour: 8, taken: [0])
         add("Ibuprofen", .asNeeded, .afterMeal, pills: 1, hour: 8, taken: [nil])
+        if busy {
+            add("Vitamin C", .every4Hours, .afterMeal, pills: 1, hour: 6, taken: [])
+            add("Zinc", .every4Hours, .afterMeal, pills: 1, hour: 7, taken: [])
+            add("Iron", .every6Hours, .afterMeal, pills: 1, hour: 9, taken: [])
+        }
         return container
     }
 }
