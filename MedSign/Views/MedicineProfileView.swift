@@ -28,7 +28,7 @@ struct MedicineProfileView: View {
             VStack(spacing: Layout.sectionSpacing) {
                 photo
                 VStack(spacing: Layout.sectionSpacing) {
-                    doseList
+                    doseCard
                     MealCard(steps: viewModel.mealSteps,
                              count: viewModel.pillCount,
                              timing: viewModel.medication.mealTiming)
@@ -123,6 +123,25 @@ struct MedicineProfileView: View {
         }
     }
 
+    /// One card for all the doses: a short title on top (e.g. "2 pills · Twice daily"),
+    /// like the meal and course cards, then a row per dose time.
+    private var doseCard: some View {
+        VStack(spacing: Layout.rowSpacing) {
+            HStack(spacing: Layout.pillSpacing) {
+                Text(viewModel.pillCount.label)
+                Text(verbatim: "·")
+                Text(viewModel.medication.frequency.title)
+            }
+            .font(.headline)
+            .foregroundStyle(.primary)
+            .accessibilityElement(children: .combine)
+            doseList
+        }
+        .frame(maxWidth: .infinity)
+        .padding(Layout.cardPadding)
+        .background(Color(.surface), in: .rect(cornerRadius: Layout.cardCornerRadius))
+    }
+
     /// The rows, joined by a thin line from the first dose to the last.
     private var doseList: some View {
         VStack(spacing: Layout.rowSpacing) {
@@ -132,15 +151,21 @@ struct MedicineProfileView: View {
         }
         .background(alignment: .topLeading) {
             if viewModel.showsTimeline {
-                // Drawn behind the rows, so it only shows in the gaps between them.
+                // Drawn behind the rows, so it only shows in the gaps between the time badges.
                 Rectangle()
                     .fill(Color(.systemGray4))
                     .frame(width: Layout.timelineWidth)
-                    .padding(.vertical, Layout.rowHeight / 2)
-                    .padding(.leading, Layout.rowPadding + Layout.timeBadgeSize / 2 - Layout.timelineWidth / 2)
+                    .padding(.vertical, Layout.doseRowHeight / 2)
+                    .padding(.leading, timelineCenter - Layout.timelineWidth / 2)
                     .frame(maxHeight: .infinity)
             }
         }
+    }
+
+    /// Middle of the time badges: the circle, or the wider tile when the rows show the hour.
+    private var timelineCenter: CGFloat {
+        let hasHours = viewModel.doseRows.contains { $0.time != nil }
+        return (hasHours ? Layout.timeTileWidth : Layout.timeBadgeSize) / 2
     }
 }
 
@@ -152,8 +177,8 @@ private enum Layout {
     static let topPadding: CGFloat = 16
     static let sectionSpacing: CGFloat = 16
     static let rowSpacing: CGFloat = 12
-    static let rowPadding: CGFloat = 14
-    static let rowHeight: CGFloat = 76
+    /// Height of one dose row inside the dose card (fits the time tile with the hour).
+    static let doseRowHeight: CGFloat = 60
     static let cardPadding: CGFloat = 16
     static let cardCornerRadius: CGFloat = 24
     static let minimumTapSize: CGFloat = 44
@@ -221,20 +246,26 @@ private struct DoseRowView: View {
     let count: PillCount
 
     var body: some View {
-        HStack(spacing: Layout.rowSpacing) {
-            // "As needed" has no time, so the row shows only the pills, centered.
+        // The sun/moon badge stays at the start of the row; the pills sit in the middle of the card.
+        // Equal room on both sides of the pills (the badge's width) keeps them centred without
+        // ever overlapping the badge. The rows share the dose card's background.
+        ZStack(alignment: .leading) {
+            DoseCapsule(count: count)
+                .padding(.horizontal, badgeSpace)
+                .frame(maxWidth: .infinity)
+            // "As needed" has no time, so the row shows only the pills.
             if row.timeOfDay != nil {
                 TimeBadge(row: row)
-            } else {
-                Spacer(minLength: 0)
             }
-            DoseCapsule(count: count)
-            Spacer(minLength: 0)
         }
-        .padding(.horizontal, Layout.rowPadding)
-        .frame(minHeight: Layout.rowHeight)
-        .background(Color(.surface), in: .rect(cornerRadius: Layout.cardCornerRadius))
+        .frame(minHeight: Layout.doseRowHeight)
         .accessibilityElement(children: .combine)
+    }
+
+    /// Room kept free on each side of the pills: the badge (circle or hour tile) plus a gap.
+    private var badgeSpace: CGFloat {
+        guard row.timeOfDay != nil else { return 0 }
+        return (row.time != nil ? Layout.timeTileWidth : Layout.timeBadgeSize) + Layout.rowSpacing
     }
 }
 
@@ -253,10 +284,13 @@ private struct TimeBadge: View {
                 }
                 .frame(width: Layout.timeTileWidth, height: Layout.timeTileWidth)
                 .background(tint, in: .rect(cornerRadius: Layout.timeTileCornerRadius))
+                // Solid base under the soft tint, so the timeline doesn't show through the badge.
+                .background(Color(.surface), in: .rect(cornerRadius: Layout.timeTileCornerRadius))
             } else {
                 symbol
                     .frame(width: Layout.timeBadgeSize, height: Layout.timeBadgeSize)
                     .background(tint, in: .circle)
+                    .background(Color(.surface), in: .circle)
             }
         }
         .foregroundStyle(.primary)
@@ -369,13 +403,19 @@ private struct MealCard: View {
     let timing: MealTiming
 
     var body: some View {
-        HStack(spacing: Layout.sectionSpacing * 2) {
-            StepTile(step: steps.first, count: count)
-            // "forward" mirrors in right-to-left, so the arrow always points from the first step to the second.
-            Image(systemName: "arrow.forward")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(.primary)
-            StepTile(step: steps.second, count: count)
+        VStack(spacing: Layout.rowSpacing) {
+            // A short title in plain words, e.g. "Before meal", for patients who can read it.
+            Text(timing.title)
+                .font(.headline)
+                .foregroundStyle(Color(.whenIcon))
+            HStack(spacing: Layout.sectionSpacing * 2) {
+                StepTile(step: steps.first, count: count)
+                // "forward" mirrors in right-to-left, so the arrow always points from the first step to the second.
+                Image(systemName: "arrow.forward")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(.primary)
+                StepTile(step: steps.second, count: count)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(Layout.cardPadding)
@@ -428,6 +468,25 @@ private struct CourseCard: View {
     let totalDays: Int
 
     var body: some View {
+        VStack(spacing: Layout.rowSpacing) {
+            // A short title, e.g. "Day 3 of 7", like the meal card.
+            dayText
+                .font(.headline)
+                .foregroundStyle(Color(.brandPrimary))
+            days
+        }
+        .padding(Layout.cardPadding)
+        .background(Color(.surface), in: .rect(cornerRadius: Layout.cardCornerRadius))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(dayText)
+    }
+
+    private var dayText: Text {
+        Text("Day \(min(max(currentDay, 1), totalDays)) of \(totalDays)",
+             comment: "Medicine profile: course progress, e.g. Day 3 of 7")
+    }
+
+    private var days: some View {
         HStack(spacing: Layout.rowSpacing) {
             Image(systemName: "calendar")
                 .font(.title2)
@@ -446,11 +505,6 @@ private struct CourseCard: View {
                 CourseLine(done: done, total: total)
             }
         }
-        .padding(Layout.cardPadding)
-        .background(Color(.surface), in: .rect(cornerRadius: Layout.cardCornerRadius))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Day \(min(max(currentDay, 1), totalDays)) of \(totalDays)",
-                                 comment: "Medicine profile: course progress, e.g. Day 3 of 7"))
     }
 }
 
@@ -554,6 +608,16 @@ private struct DayCircle: View {
         .modelContainer(ProfilePreviewData.container)
         .environment(\.locale, Locale(identifier: "ar"))
         .environment(\.layoutDirection, .rightToLeft)
+}
+
+#Preview("3 times daily · 2 pills") {
+    MedicineProfileView(medication: ProfilePreviewData.medication(.threeTimesDaily, .afterMeal))
+        .modelContainer(ProfilePreviewData.container)
+}
+
+#Preview("Once daily · 3 pills") {
+    MedicineProfileView(medication: ProfilePreviewData.medication(.onceDaily, .beforeMeal, halves: 6))
+        .modelContainer(ProfilePreviewData.container)
 }
 
 /// Sample medicines like the design: 2 pills, 7-day course started 2 days ago (day 3 of 7).
