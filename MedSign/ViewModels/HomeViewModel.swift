@@ -157,7 +157,8 @@ final class HomeViewModel {
     /// Keeps the alarms in step with the medicines and taken doses.
     /// Asks for alarm permission the first time there is a medicine (the system shows its prompt once).
     func updateAlarms(for medications: [Medication]) async {
-        if !medications.isEmpty {
+        // Only ask to allow alarms once a medicine actually has one.
+        if medications.contains(where: \.hasAlarm) {
             await alarms.requestAuthorizationIfNeeded()
         }
         await alarms.reschedule(for: medications, now: .now, calendar: calendar)
@@ -168,7 +169,7 @@ final class HomeViewModel {
         let day = Int(calendar.startOfDay(for: today).timeIntervalSince1970)
         // Includes what an edit can change (times, how often, how long, what the alarm shows).
         let medicines = medications.map { medication in
-            "\(medication.id.uuidString):\(medication.doseLogs.count):\(medication.firstDoseMinute):"
+            "\(medication.id.uuidString):\(medication.doseLogs.count):\(medication.firstDoseMinute):\(medication.hasAlarm):"
                 + "\(medication.frequency.rawValue):\(medication.courseDuration):"
                 + "\(medication.mealTiming.rawValue):\(medication.pillCount):\(medication.name)"
         }.joined(separator: ",")

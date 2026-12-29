@@ -20,6 +20,9 @@ final class Medication {
     var frequency: Frequency
     /// Minutes after midnight of the first dose each day (480 = 8:00 AM).
     var firstDoseMinute: Int
+    /// `false` when no first dose time was chosen: the doses follow default times and nothing rings.
+    /// Medicines saved before this setting existed keep their alarms.
+    var hasAlarm: Bool = true
     var courseDuration: CourseDuration
     var startDate: Date
 
@@ -40,6 +43,7 @@ final class Medication {
         pillCount: PillCount,
         frequency: Frequency,
         firstDoseMinute: Int,
+        hasAlarm: Bool = true,
         courseDuration: CourseDuration,
         startDate: Date = .now,
         photoData: Data,
@@ -52,6 +56,7 @@ final class Medication {
         self.pillCount = pillCount
         self.frequency = frequency
         self.firstDoseMinute = firstDoseMinute
+        self.hasAlarm = hasAlarm
         self.courseDuration = courseDuration
         self.startDate = startDate
         self.photoData = photoData
@@ -69,6 +74,27 @@ final class Medication {
 extension Medication {
     /// How long before the medicine was added a dose can be and still be due (1 hour).
     static let addedLateGrace: TimeInterval = 60 * 60
+
+    /// First dose time for a medicine with no alarm. Every "N times daily" schedule starting at 8 AM
+    /// ends by 8 PM, so all of the day's doses fall on the same day. A single daily dose follows its
+    /// timing: on waking for an empty stomach, 9 PM before sleep, otherwise lunch time (1 PM).
+    static func defaultFirstDoseMinute(frequency: Frequency, mealTiming: MealTiming) -> Int {
+        switch frequency {
+        case .onceDaily, .onceWeekly:
+            switch mealTiming {
+            case .emptyStomach: 8 * 60
+            case .beforeSleep: 21 * 60
+            case .beforeMeal, .afterMeal: 13 * 60
+            }
+        default:
+            8 * 60
+        }
+    }
+
+    /// How many doses a full day has (4 for "4 times daily"; 0 for "as needed").
+    var dosesPerDay: Int {
+        frequency.doseOffsetsInMinutes.count
+    }
 
     /// `true` from the start day until (not including) the day the course ends.
     func isActive(on date: Date, calendar: Calendar = .current) -> Bool {

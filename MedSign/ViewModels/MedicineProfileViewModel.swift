@@ -32,13 +32,15 @@ final class MedicineProfileViewModel {
     enum DayState: Hashable {
         case done
         case today
+        /// Today, with all of today's doses taken: the ✓ shows inside the "today" ring.
+        case todayTaken
         case upcoming
     }
 
     /// Up to 14 days: one circle per day. Longer courses: a line with a circle where the patient is.
     enum Course: Hashable {
         case days([DayState])
-        case progress(done: Int, total: Int)
+        case progress(done: Int, total: Int, isTodayTaken: Bool)
     }
 
     static let maxDayCircles = 14
@@ -113,18 +115,30 @@ final class MedicineProfileViewModel {
     }
 
     /// Days that have passed always show ✓: this row is about how long the course is,
-    /// not whether each pill was taken (Home shows that).
+    /// not whether each pill was taken (Home shows that). Today gets its ✓ as soon as
+    /// today's doses are taken, and loses it again if one is marked not taken.
     var course: Course {
         let total = courseTotalDays
         let todayIndex = courseCurrentDay - 1
+        let isTodayTaken = isTodayTaken
         guard total <= Self.maxDayCircles else {
-            return .progress(done: min(max(todayIndex, 0), total), total: total)
+            return .progress(done: min(max(todayIndex, 0), total), total: total, isTodayTaken: isTodayTaken)
         }
         return .days((0..<total).map { index in
             if index < todayIndex { return .done }
-            if index == todayIndex { return .today }
+            if index == todayIndex { return isTodayTaken ? .todayTaken : .today }
             return .upcoming
         })
+    }
+
+    /// Every dose due today is taken ("as needed": at least one taken today).
+    /// Reads the medicine's taken doses, so the profile updates as soon as one is logged.
+    var isTodayTaken: Bool {
+        guard medication.frequency.isScheduled else {
+            return medication.asNeededDoseCount(on: today, calendar: calendar) > 0
+        }
+        let doses = medication.doses(dueOn: today, calendar: calendar)
+        return !doses.isEmpty && doses.allSatisfy(\.isTaken)
     }
 
     // MARK: Photo

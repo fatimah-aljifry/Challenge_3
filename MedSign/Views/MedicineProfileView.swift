@@ -501,8 +501,8 @@ private struct CourseCard: View {
                         DayCircle(state: state)
                     }
                 }
-            case .progress(let done, let total):
-                CourseLine(done: done, total: total)
+            case .progress(let done, let total, let isTodayTaken):
+                CourseLine(done: done, total: total, isTodayTaken: isTodayTaken)
             }
         }
     }
@@ -513,6 +513,7 @@ private struct CourseCard: View {
 private struct CourseLine: View {
     let done: Int
     let total: Int
+    let isTodayTaken: Bool
 
     /// Where the circle sits, 0…1: the middle of today's stretch of the line (the end once finished).
     private var position: CGFloat {
@@ -537,7 +538,7 @@ private struct CourseLine: View {
                         Capsule()
                             .fill(Color.green)
                             .frame(width: markerLeading + Layout.daySize / 2, height: Layout.courseLineHeight)
-                        DayCircle(state: done < total ? .today : .done)
+                        DayCircle(state: done < total ? (isTodayTaken ? .todayTaken : .today) : .done)
                             .frame(width: Layout.daySize, height: Layout.daySize)
                             .background(Color(.surface), in: .circle)
                             .padding(.leading, markerLeading)
@@ -562,6 +563,13 @@ private struct DayCircle: View {
             case .today:
                 Circle().strokeBorder(Color(.brandPrimary), lineWidth: 2.5)
                 pill
+            case .todayTaken:
+                // Green ✓ like the past days, still ringed in blue so today stays easy to find.
+                Circle().fill(Color.green)
+                Circle().strokeBorder(Color(.brandPrimary), lineWidth: 2.5)
+                Image(systemName: "checkmark")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.white)
             case .upcoming:
                 Circle().strokeBorder(Color(.systemGray4), lineWidth: 1.5)
                 pill.opacity(0.5)
@@ -617,6 +625,15 @@ private struct DayCircle: View {
 
 #Preview("Once daily · 3 pills") {
     MedicineProfileView(medication: ProfilePreviewData.medication(.onceDaily, .beforeMeal, halves: 6))
+        .modelContainer(ProfilePreviewData.container)
+}
+
+#Preview("Today's doses taken") {
+    let medication = ProfilePreviewData.medication(.twiceDaily, .afterMeal)
+    for dose in medication.doses(dueOn: .now) {
+        medication.logDose(slotIndex: dose.slotIndex, on: dose.day)
+    }
+    return MedicineProfileView(medication: medication)
         .modelContainer(ProfilePreviewData.container)
 }
 

@@ -352,6 +352,8 @@ private enum Layout {
     static let doseDotSize: CGFloat = 30
     static let doseDotSpacing: CGFloat = 6
     static let pieInset: CGFloat = 1.5
+    /// Pie slices for doses not due today are a lighter grey than ones still to take.
+    static let notDueSliceOpacity: Double = 0.35
     static let maxPillIcons = 3
     static let minimumTapSize: CGFloat = 44
     /// Content height of the header's glass buttons.
@@ -526,7 +528,8 @@ private struct MedicineRow: View {
             .grayscale(isComplete ? 1 : 0)
             .opacity(isComplete ? 0.6 : 1)
             Spacer(minLength: 0)
-            StatusIndicator(status: row.status, doses: row.doses, onTap: onStatusTap)
+            StatusIndicator(status: row.status, doses: row.doses,
+                            dosesPerDay: row.medication.dosesPerDay, onTap: onStatusTap)
         }
         .padding(.vertical, Layout.rowVerticalPadding)
         // Keeps the status button its own VoiceOver element so it can be activated.
@@ -660,6 +663,8 @@ private struct PillCountTag: View {
 private struct StatusIndicator: View {
     let status: HomeViewModel.DoseStatus
     let doses: [ScheduledDose]
+    /// Doses in a full day of this medicine, so the pie always has that many slices.
+    let dosesPerDay: Int
     let onTap: () -> Void
 
     var body: some View {
@@ -670,8 +675,8 @@ private struct StatusIndicator: View {
             } label: {
                 // Several doses a day: a pie with one slice per dose. One dose: an empty circle.
                 Group {
-                    if doses.count > 1 {
-                        DosePie(doses: doses)
+                    if max(doses.count, dosesPerDay) > 1 {
+                        DosePie(doses: doses, slices: dosesPerDay)
                     } else {
                         Circle()
                             .strokeBorder(Color(.systemGray4), lineWidth: Layout.statusStrokeWidth)
@@ -727,17 +732,37 @@ private struct StatusIndicator: View {
     }
 }
 
-/// One slice per dose today, filled green when taken.
+/// One slice per dose of the medicine's day (4 for "4 times daily"), filled green when taken.
+/// Slices for doses that aren't due today (e.g. ones before the medicine was added, or one that
+/// falls after midnight) come first and are drawn faint, so the circle always shows the full day.
 private struct DosePie: View {
     let doses: [ScheduledDose]
+    let slices: Int
+
+    private enum Slice {
+        case notDueToday
+        case due(isTaken: Bool)
+    }
+
+    private var allSlices: [Slice] {
+        let notDue = max(slices - doses.count, 0)
+        return Array(repeating: .notDueToday, count: notDue) + doses.map { .due(isTaken: $0.isTaken) }
+    }
 
     var body: some View {
-        Chart(doses) { dose in
+        Chart(Array(allSlices.enumerated()), id: \.offset) { _, slice in
             SectorMark(angle: .value("Dose", 1), angularInset: Layout.pieInset)
-                .foregroundStyle(dose.isTaken ? Color.green : Color(.systemGray5))
+                .foregroundStyle(color(for: slice))
         }
         .chartLegend(.hidden)
         .frame(width: Layout.statusSize, height: Layout.statusSize)
+    }
+
+    private func color(for slice: Slice) -> Color {
+        switch slice {
+        case .notDueToday: Color(.systemGray5).opacity(Layout.notDueSliceOpacity)
+        case .due(let isTaken): isTaken ? Color.green : Color(.systemGray5)
+        }
     }
 }
 

@@ -97,7 +97,8 @@ final class AlarmScheduler {
         var untaken: [Alarm.ID: (Medication, ScheduledDose)] = [:]
         var stillNeededReminders = Set<Alarm.ID>()
         let today = calendar.startOfDay(for: now)
-        for medication in medications {
+        // Medicines with no first dose time chosen never ring (their old alarms are cancelled below).
+        for medication in medications where medication.hasAlarm {
             // At least a week ahead for "once a week", so its next dose always has an alarm.
             let lastDay = max(daysAhead, medication.frequency.daysBetweenDoseDays)
             for dayOffset in -1...lastDay {

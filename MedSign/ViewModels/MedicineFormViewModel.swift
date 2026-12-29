@@ -142,7 +142,8 @@ final class MedicineFormViewModel {
         pillCount = medication.pillCount
         frequency = medication.frequency
         courseDuration = medication.courseDuration
-        if medication.frequency.isScheduled {
+        // A medicine with no alarm shows First dose empty again ("No alarm").
+        if medication.frequency.isScheduled, medication.hasAlarm {
             firstDoseTime = calendar.date(byAdding: .minute, value: medication.firstDoseMinute,
                                           to: calendar.startOfDay(for: .now))
         }
@@ -159,6 +160,11 @@ final class MedicineFormViewModel {
         let step = Self.firstDoseRoundingMinutes
         let rounded = (minute + step / 2) / step * step
         firstDoseTime = calendar.date(byAdding: .minute, value: rounded - minute, to: now) ?? now
+    }
+
+    /// "No alarm" under the First dose wheel: back to no time, so nothing rings.
+    func removeAlarmTapped() {
+        firstDoseTime = nil
     }
 
     /// Opening the How many wheel shows 1 pill selected, so that counts as choosing it.
@@ -232,8 +238,9 @@ final class MedicineFormViewModel {
             mealTiming: mealTiming,
             pillCount: pillCount,
             frequency: frequency,
-            // Left empty: the first dose is now, and the others follow from How often.
-            firstDoseMinute: minuteOfDay(firstDoseTime ?? .now),
+            // Left empty: no alarm, and the doses follow default times (see `firstDoseMinute(for:)`).
+            firstDoseMinute: firstDoseMinute(for: mealTiming),
+            hasAlarm: firstDoseTime != nil,
             courseDuration: courseDuration,
             photoData: photoData,
             thumbnailData: thumbnailData
@@ -273,8 +280,9 @@ final class MedicineFormViewModel {
         medication.mealTiming = mealTiming
         medication.pillCount = pillCount
         medication.frequency = frequency
-        // Left empty: the first dose is now, like a new medicine.
-        medication.firstDoseMinute = minuteOfDay(firstDoseTime ?? .now)
+        // Left empty: no alarm, like a new medicine.
+        medication.firstDoseMinute = firstDoseMinute(for: mealTiming)
+        medication.hasAlarm = firstDoseTime != nil
         medication.courseDuration = courseDuration
         do {
             try context.save()
@@ -284,6 +292,14 @@ final class MedicineFormViewModel {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    /// The chosen first dose time, or the default one when First dose is left empty (no alarm).
+    private func firstDoseMinute(for mealTiming: MealTiming) -> Int {
+        guard let firstDoseTime else {
+            return Medication.defaultFirstDoseMinute(frequency: frequency, mealTiming: mealTiming)
+        }
+        return minuteOfDay(firstDoseTime)
     }
 
     private func minuteOfDay(_ date: Date) -> Int {

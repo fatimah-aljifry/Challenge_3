@@ -15,16 +15,16 @@
     "%@, %@" : {
       "comment" : "Medicine profile: dose time, e.g. Morning, 6 AM",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, %2$@"
-          }
-        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@، %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
           }
         }
       }
@@ -438,6 +438,17 @@
         }
       }
     },
+    "×%lld" : {
+      "comment" : "How many times an as-needed medicine was taken today, e.g. ×2\nPill count tag when there are more than 3 pills, e.g. ×5",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "×%lld"
+          }
+        }
+      }
+    },
     "Add medicine" : {
       "comment" : "Accessibility label for the add medicine button",
       "localizations" : {
@@ -572,16 +583,16 @@
     "Day %lld of %lld" : {
       "comment" : "Medicine profile: course progress, e.g. Day 3 of 7",
       "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Day %1$lld of %2$lld"
-          }
-        },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "اليوم %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day %1$lld of %2$lld"
           }
         }
       }
@@ -717,17 +728,6 @@
         }
       }
     },
-    "Every 12 hours" : {
-      "comment" : "How often option",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "كل ١٢ ساعة"
-          }
-        }
-      }
-    },
     "Every 4 hours" : {
       "comment" : "How often option",
       "localizations" : {
@@ -757,6 +757,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "كل ٨ ساعات"
+          }
+        }
+      }
+    },
+    "Every 12 hours" : {
+      "comment" : "How often option",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "كل ١٢ ساعة"
           }
         }
       }
@@ -1031,6 +1042,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الليل"
+          }
+        }
+      }
+    },
+    "No alarm" : {
+      "comment" : "Button under the First dose wheel: remove the alarm\nForm row value: First dose left empty, so no alarm rings",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدون منبه"
           }
         }
       }
@@ -1413,17 +1435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أمس"
-          }
-        }
-      }
-    },
-    "×%lld" : {
-      "comment" : "How many times an as-needed medicine was taken today, e.g. ×2\nPill count tag when there are more than 3 pills, e.g. ×5",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "×%lld"
           }
         }
       }

@@ -260,13 +260,16 @@ struct MedicineFormView: View {
                 WheelRow(systemImage: "alarm",
                          title: Text("First dose", comment: "Form row: time of the first dose of the day"),
                          value: viewModel.firstDoseTime.map { Text($0, format: .dateTime.hour().minute()) }
-                            ?? Self.choosePrompt) { // Optional, so "Choose" stays grey.
-                    DatePicker(selection: firstDoseSelection, displayedComponents: .hourAndMinute) {
-                        Text("First dose", comment: "Form row: time of the first dose of the day")
+                            ?? Self.noAlarmPrompt) { // Optional: left empty, nothing rings.
+                    VStack(spacing: 0) {
+                        DatePicker(selection: firstDoseSelection, displayedComponents: .hourAndMinute) {
+                            Text("First dose", comment: "Form row: time of the first dose of the day")
+                        }
+                        .datePickerStyle(.wheel)
+                        .labelsHidden()
+                        .onAppear { viewModel.firstDoseWheelOpened() }
+                        NoAlarmButton { viewModel.removeAlarmTapped() }
                     }
-                    .datePickerStyle(.wheel)
-                    .labelsHidden()
-                    .onAppear { viewModel.firstDoseWheelOpened() }
                 }
             }
             RowDivider()
@@ -333,6 +336,8 @@ struct MedicineFormView: View {
 
     /// Value shown on a required row that hasn't been picked yet.
     private static let choosePrompt = Text("Choose", comment: "Form row value before the pharmacist picks one (required)")
+    /// First dose left empty: the medicine has no alarm (shown grey, like other optional rows).
+    private static let noAlarmPrompt = Text("No alarm", comment: "Form row value: First dose left empty, so no alarm rings")
 
     /// Groups shown as separate sections in the "How often" menu.
     private static let frequencyGroups: [[Frequency]] = [
@@ -501,6 +506,26 @@ private struct WheelRow<WheelContent: View>: View {
         .buttonStyle(.plain)
         .accessibilityLabel(title)
         .accessibilityValue(value)
+    }
+}
+
+/// Under the First dose wheel: clears the time so the medicine has no alarm, and closes the wheel.
+private struct NoAlarmButton: View {
+    let action: () -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Button(role: .destructive) {
+            action()
+            dismiss()
+        } label: {
+            Label {
+                Text("No alarm", comment: "Button under the First dose wheel: remove the alarm")
+            } icon: {
+                Image(systemName: "bell.slash")
+            }
+        }
+        .padding(.bottom)
     }
 }
 
