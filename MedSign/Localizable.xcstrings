@@ -833,6 +833,17 @@
         }
       }
     },
+    "How Ara Dawai works" : {
+      "comment" : "Intro video: title / accessibility label of the video",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كيف يعمل أرى دوائي"
+          }
+        }
+      }
+    },
     "How long" : {
       "comment" : "Form row: length of the course",
       "localizations" : {
@@ -862,17 +873,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الكمية"
-          }
-        }
-      }
-    },
-    "How MedSign works" : {
-      "comment" : "Intro video: title / accessibility label of the video",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "كيف يعمل MedSign"
           }
         }
       }

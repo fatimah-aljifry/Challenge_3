@@ -57,7 +57,7 @@ nonisolated enum SignVideo: String, CaseIterable, Identifiable, Sendable {
         case .courseLength:
             LocalizedStringResource("How long to take it", comment: "Sign-language video title: how many days to take the medicine")
         case .intro:
-            LocalizedStringResource("How MedSign works", comment: "Intro video: title / accessibility label of the video")
+            LocalizedStringResource("How Ara Dawai works", comment: "Intro video: title / accessibility label of the video")
         }
     }
 }

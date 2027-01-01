@@ -138,7 +138,7 @@
         "ENABLE_APP_SANDBOX": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "MedSignAlarm/Info.plist",
-        "INFOPLIST_KEY_CFBundleDisplayName": "MedSignAlarm",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Ara Dawai",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
         "LD_RUNPATH_SEARCH_PATHS": [

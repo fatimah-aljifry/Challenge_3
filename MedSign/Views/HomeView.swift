@@ -327,7 +327,7 @@ struct HomeView: View {
             viewModel.introTapped()
         } label: {
             Label {
-                Text("How MedSign works", comment: "Intro video: title / accessibility label of the video")
+                Text("How Ara Dawai works", comment: "Intro video: title / accessibility label of the video")
             } icon: {
                 Image(systemName: "play.fill")
                     .font(.title3)

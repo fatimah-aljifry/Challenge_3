@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDisplayName</key>
+	<string>Ara Dawai</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -17,11 +19,11 @@
 			</array>
 		</dict>
 	</array>
-	<key>NSCameraUsageDescription</key>
-	<string>MedSign uses the camera to take a photo of the medicine box and check that it matches your medicine.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSAlarmKitUsageDescription</key>
-	<string>MedSign shows a full-screen alarm with vibration when it's time to take your medicine, even in Silent mode.</string>
+	<string>Ara Dawai shows a full-screen alarm with vibration when it's time to take your medicine, even in Silent mode.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Ara Dawai uses the camera to take a photo of the medicine box and check that it matches your medicine.</string>
 </dict>
 </plist>

@@ -1,20 +1,56 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "App name shown under the icon on the Home Screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أرى دوائي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara Dawai"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Short app name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أرى دوائي"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ara Dawai"
+          }
+        }
+      }
+    },
     "NSAlarmKitUsageDescription" : {
       "comment" : "Privacy - AlarmKit Usage Description: shown in the system prompt asking to allow medicine alarms",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "يعرض MedSign منبهًا بملء الشاشة مع اهتزاز عندما يحين وقت تناول دوائك، حتى في الوضع الصامت."
+            "state" : "machine_translated",
+            "value" : "يعرض أرى دوائي منبهًا بملء الشاشة مع اهتزاز عندما يحين وقت تناول دوائك، حتى في الوضع الصامت."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "MedSign shows a full-screen alarm with vibration when it's time to take your medicine, even in Silent mode."
+            "state" : "machine_translated",
+            "value" : "Ara Dawai shows a full-screen alarm with vibration when it’s time to take your medicine, even in Silent mode."
           }
         }
       }
@@ -25,14 +61,14 @@
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "يستخدم MedSign الكاميرا لالتقاط صورة لعلبة الدواء والتحقق من أنها تطابق دواءك."
+            "state" : "machine_translated",
+            "value" : "يستخدم أرى دوائي الكاميرا لالتقاط صورة لعلبة الدواء والتحقق من أنها تطابق دواءك."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "MedSign uses the camera to take a photo of the medicine box and check that it matches your medicine."
+            "state" : "machine_translated",
+            "value" : "Ara Dawai uses the camera to take a photo of the medicine box and check that it matches your medicine."
           }
         }
       }

@@ -25,7 +25,7 @@ struct IntroVideoView: View {
                 .aspectRatio(Self.videoAspectRatio, contentMode: .fit)
                 .opacity(isReady ? 1 : 0)
                 .animation(.easeIn(duration: 0.3), value: isReady)
-                .accessibilityLabel(Text("How MedSign works", comment: "Intro video: title / accessibility label of the video"))
+                .accessibilityLabel(Text("How Ara Dawai works", comment: "Intro video: title / accessibility label of the video"))
         }
         .overlay(alignment: .bottom) {
             Button(action: onFinish) {
