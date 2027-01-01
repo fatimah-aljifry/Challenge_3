@@ -844,6 +844,17 @@
         }
       }
     },
+    "How long to take it" : {
+      "comment" : "Sign-language video title: how many days to take the medicine",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مدة أخذ الدواء"
+          }
+        }
+      }
+    },
     "How many" : {
       "comment" : "Form row: pills per dose",
       "localizations" : {
@@ -851,6 +862,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الكمية"
+          }
+        }
+      }
+    },
+    "How MedSign works" : {
+      "comment" : "Intro video: title / accessibility label of the video",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كيف يعمل MedSign"
           }
         }
       }
@@ -1241,6 +1263,17 @@
         }
       }
     },
+    "Skip" : {
+      "comment" : "Intro video: button that leaves the video before it ends",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تخطي"
+          }
+        }
+      }
+    },
     "Something went wrong" : {
       "comment" : "Error alert title",
       "localizations" : {
@@ -1248,6 +1281,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حدث خطأ ما"
+          }
+        }
+      }
+    },
+    "Start" : {
+      "comment" : "Intro video: button shown when the video has ended; goes to the app",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ابدأ"
           }
         }
       }
@@ -1340,6 +1384,17 @@
         }
       }
     },
+    "The sign-language video for this step will be here." : {
+      "comment" : "Sign-language video screen: explains that the video will be added",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "سيكون فيديو لغة الإشارة لهذه الخطوة هنا."
+          }
+        }
+      }
+    },
     "This file couldn't be opened. Please choose the prescription PDF." : {
       "comment" : "Error when the chosen prescription file can't be read",
       "localizations" : {
@@ -1402,6 +1457,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تراجع"
+          }
+        }
+      }
+    },
+    "Video coming soon" : {
+      "comment" : "Sign-language video screen: the video isn't in the app yet",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "الفيديو قريبًا"
+          }
+        }
+      }
+    },
+    "Watch in sign language: %@" : {
+      "comment" : "Medicine profile: button that plays the sign-language video, e.g. Watch in sign language: After meal",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "شاهد بلغة الإشارة: %@"
           }
         }
       }

@@ -57,6 +57,18 @@ final class MedicineProfileViewModel {
         self.calendar = calendar
     }
 
+    // MARK: Sign-language videos
+
+    /// The video shown in a sheet (`nil` when none is open).
+    var presentedVideo: SignVideo?
+
+    /// The video for the meal card: this medicine's "When" option.
+    var mealVideo: SignVideo { SignVideo(timing: medication.mealTiming) }
+
+    func signVideoTapped(_ video: SignVideo) {
+        presentedVideo = video
+    }
+
     // MARK: Doses
 
     var doseRows: [DoseRow] {

@@ -112,7 +112,8 @@ extension Medication {
         let taken = takenSlots(on: day, calendar: calendar)
         // Doses from before the medicine was added aren't owed (added at 3 PM → no 8 AM dose that day).
         // One that was due within the last hour still counts: the patient may take it straight away.
-        let firstOwedTime = startDate.addingTimeInterval(-Self.addedLateGrace)
+        // With no alarm the times are only defaults, so the whole day counts, as set by "How often".
+        let firstOwedTime = hasAlarm ? startDate.addingTimeInterval(-Self.addedLateGrace) : .distantPast
         return frequency.doseOffsetsInMinutes.enumerated().compactMap { index, offset in
             guard let time = calendar.date(byAdding: .minute, value: firstDoseMinute + offset, to: day),
                   time >= firstOwedTime else {

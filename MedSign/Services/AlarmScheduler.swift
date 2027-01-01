@@ -26,7 +26,7 @@ final class AlarmScheduler {
     static let daysAhead = 3
     static let snoozeDuration: TimeInterval = 10 * 60
     /// Extra alarms after Stop, while the dose isn't taken.
-    static let maxReminders = 3
+    static let maxReminders = DoseAlarmID.maxReminders
     /// The language the booked alarms were written in.
     private static let alarmLanguageKey = "alarmLanguage"
     /// Box photo shown in the Lock Screen countdown (kept tiny for the 4 KB Live Activity limit).
@@ -134,7 +134,7 @@ final class AlarmScheduler {
 
     // MARK: Alarm buttons
 
-    /// "Taken" on the alarm: logs the dose (once) and turns off its alarm and any reminders.
+    /// "Taken" on the alarm or the widget: logs the dose (once) and turns off its alarm and any reminders.
     func markTaken(_ target: DoseAlarmIntentDose) {
         let context = MedSignStore.container.mainContext
         if let medication = medication(withID: target.medicationID, in: context),
@@ -143,6 +143,8 @@ final class AlarmScheduler {
             medication.logDose(slotIndex: dose.slotIndex, on: dose.day)
             try? context.save()
         }
+        // The widgets show the next dose straight away (also when this came from the widget's ✓).
+        WidgetSnapshotWriter.update(in: context)
         // Always silence this dose's alarm and its reminders, even if saving failed.
         for reminder in 0...Self.maxReminders {
             try? manager.cancel(id: Self.alarmID(medicationID: target.medicationID, day: target.day,
@@ -245,10 +247,8 @@ final class AlarmScheduler {
     }
 
     static func alarmID(medicationID: UUID, day: Date, slotIndex: Int, reminder: Int = 0) -> Alarm.ID {
-        var key = "\(medicationID.uuidString)|\(Int(day.timeIntervalSince1970))|\(slotIndex)"
-        if reminder > 0 { key += "|r\(reminder)" }
-        let digest = Insecure.MD5.hash(data: Data(key.utf8))
-        return digest.withUnsafeBytes { UUID(uuid: $0.load(as: uuid_t.self)) }
+        // Shared with the widget, which cancels the same alarms when its ✓ is tapped.
+        DoseAlarmID.make(medicationID: medicationID, day: day, slotIndex: slotIndex, reminder: reminder)
     }
 
     private static func reminderIDs(for dose: ScheduledDose) -> [Alarm.ID] {

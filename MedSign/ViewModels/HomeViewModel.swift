@@ -154,9 +154,39 @@ final class HomeViewModel {
         today = .now
     }
 
-    /// Keeps the alarms in step with the medicines and taken doses.
+    /// Logs the doses ticked on the Home Screen widget since the app was last open, and removes
+    /// the logs of doses whose ✓ was undone there (the widget saves both in the shared folder;
+    /// it can't write to the app's database).
+    /// Changing logs changes the alarm sync key, so the alarms and widget are re-synced right after
+    /// (an undone dose gets its alarm back).
+    func applyWidgetTicks(in context: ModelContext) {
+        let ticks = WidgetStore.pendingTicks()
+        let unticks = WidgetStore.pendingUnticks()
+        guard !ticks.isEmpty || !unticks.isEmpty else { return }
+        let medications = (try? context.fetch(FetchDescriptor<Medication>())) ?? []
+        for untick in unticks {
+            guard let medication = medications.first(where: { $0.id == untick.medicationID }),
+                  let dose = medication.scheduledDoses(on: untick.day, calendar: calendar)
+                      .first(where: { $0.slotIndex == untick.slotIndex }),
+                  let log = medication.log(for: dose, calendar: calendar) else { continue }
+            context.delete(log)
+        }
+        for tick in ticks {
+            guard let medication = medications.first(where: { $0.id == tick.medicationID }),
+                  let dose = medication.scheduledDoses(on: tick.day, calendar: calendar)
+                      .first(where: { $0.slotIndex == tick.slotIndex }),
+                  !dose.isTaken else { continue }
+            medication.logDose(slotIndex: dose.slotIndex, on: dose.day, takenAt: tick.takenAt, calendar: calendar)
+        }
+        try? context.save()
+        WidgetStore.setPendingTicks([])
+        WidgetStore.setPendingUnticks([])
+    }
+
+    /// Keeps the alarms and the Home Screen widgets in step with the medicines and taken doses.
     /// Asks for alarm permission the first time there is a medicine (the system shows its prompt once).
     func updateAlarms(for medications: [Medication]) async {
+        WidgetSnapshotWriter.update(with: medications, now: .now, calendar: calendar)
         // Only ask to allow alarms once a medicine actually has one.
         if medications.contains(where: \.hasAlarm) {
             await alarms.requestAuthorizationIfNeeded()
@@ -169,10 +199,14 @@ final class HomeViewModel {
         let day = Int(calendar.startOfDay(for: today).timeIntervalSince1970)
         // Includes what an edit can change (times, how often, how long, what the alarm shows).
         let medicines = medications.map { medication in
-            "\(medication.id.uuidString):\(medication.doseLogs.count):\(medication.firstDoseMinute):\(medication.hasAlarm):"
+            // Which doses are taken, not just how many: a widget undo of one dose plus a tick of
+            // another leaves the count the same but still needs a re-sync.
+            let logs = medication.doseLogs.map(\.takenAt.timeIntervalSince1970).reduce(0, +)
+            return "\(medication.id.uuidString):\(medication.doseLogs.count):\(logs):\(medication.firstDoseMinute):\(medication.hasAlarm):"
                 + "\(medication.frequency.rawValue):\(medication.courseDuration):"
                 + "\(medication.mealTiming.rawValue):\(medication.pillCount):\(medication.name)"
-        }.joined(separator: ",")
+        }
+        .joined(separator: ",")
         return "\(day)|\(medicines)"
     }
 
@@ -244,6 +278,26 @@ final class HomeViewModel {
             $0.slotIndex == nil && calendar.isDate($0.day, inSameDayAs: today)
         }
         return (scheduled + asNeeded).max { $0.takenAt < $1.takenAt }
+    }
+
+    // MARK: Intro video
+
+    /// Saved once the intro has been watched or skipped, so it plays by itself only on the first launch.
+    static let introSeenKey = "hasSeenIntroVideo"
+
+    /// Opens straight away on the very first launch (not in Xcode previews, so Home can be previewed).
+    var isIntroPresented = !UserDefaults.standard.bool(forKey: HomeViewModel.introSeenKey)
+        && ProcessInfo.processInfo.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1"
+
+    /// The ▶ on Home: watch the intro again.
+    func introTapped() {
+        isIntroPresented = true
+    }
+
+    /// Skip or Start.
+    func introFinished() {
+        UserDefaults.standard.set(true, forKey: Self.introSeenKey)
+        isIntroPresented = false
     }
 
     // MARK: History

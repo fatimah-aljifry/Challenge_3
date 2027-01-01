@@ -32,9 +32,11 @@ struct MedicineProfileView: View {
                     MealCard(steps: viewModel.mealSteps,
                              count: viewModel.pillCount,
                              timing: viewModel.medication.mealTiming)
+                        .overlay(alignment: .topTrailing) { videoButton(viewModel.mealVideo) }
                     CourseCard(course: viewModel.course,
                                currentDay: viewModel.courseCurrentDay,
                                totalDays: viewModel.courseTotalDays)
+                        .overlay(alignment: .topTrailing) { videoButton(.courseLength) }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { boxesHeight = $0 }
             }
@@ -60,6 +62,9 @@ struct MedicineProfileView: View {
         // Same form as adding; the profile shows the changes as soon as it's saved.
         .sheet(isPresented: $viewModel.isEditPresented) {
             MedicineFormView(editing: viewModel.medication)
+        }
+        .sheet(item: $viewModel.presentedVideo) { video in
+            SignVideoView(video: video)
         }
         .fullScreenCover(isPresented: $viewModel.isPhotoPresented) {
             PhotoViewer(photoData: viewModel.medication.photoData, name: viewModel.medication.name)
@@ -98,18 +103,8 @@ struct MedicineProfileView: View {
     // MARK: Sections
 
     private var header: some View {
+        // ✕ first (top left, or top right in Arabic) like the other screens' close button; ✏️ on the other side.
         HStack {
-            Button {
-                viewModel.editTapped()
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.body.weight(.semibold))
-                    .frame(width: Layout.minimumTapSize, height: Layout.minimumTapSize)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .accessibilityLabel(Text("Edit", comment: "Opens the form to change a saved medicine"))
-            Spacer()
             Button {
                 dismiss()
             } label: {
@@ -120,6 +115,17 @@ struct MedicineProfileView: View {
             .buttonStyle(.glass)
             .buttonBorderShape(.circle)
             .accessibilityLabel(Text("Close", comment: "Closes the medicine profile"))
+            Spacer()
+            Button {
+                viewModel.editTapped()
+            } label: {
+                Image(systemName: "pencil")
+                    .font(.body.weight(.semibold))
+                    .frame(width: Layout.minimumTapSize, height: Layout.minimumTapSize)
+            }
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .accessibilityLabel(Text("Edit", comment: "Opens the form to change a saved medicine"))
         }
     }
 
@@ -140,6 +146,16 @@ struct MedicineProfileView: View {
         .frame(maxWidth: .infinity)
         .padding(Layout.cardPadding)
         .background(Color(.surface), in: .rect(cornerRadius: Layout.cardCornerRadius))
+    }
+
+    /// The blue ▶ on a card's top corner, sitting half over the edge (like the design).
+    private func videoButton(_ video: SignVideo) -> some View {
+        SignVideoButton(video: video) {
+            viewModel.signVideoTapped(video)
+        }
+        // Negative padding (not an offset), so it moves to the left corner in Arabic too.
+        .padding(.top, -Layout.videoButtonOverhang)
+        .padding(.trailing, -Layout.videoButtonOverhang)
     }
 
     /// The rows, joined by a thin line from the first dose to the last.
@@ -207,6 +223,8 @@ private enum Layout {
     static let dayPillWidth: CGFloat = 16
     static let daysPerLine = 7
     static let courseLineHeight: CGFloat = 6
+    /// How far the ▶ video button sits past the card's corner.
+    static let videoButtonOverhang: CGFloat = 10
 }
 
 // MARK: - Photo

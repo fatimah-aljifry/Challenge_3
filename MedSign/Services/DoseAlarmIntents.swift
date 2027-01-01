@@ -17,29 +17,7 @@ struct DoseAlarmIntentDose {
     let slotIndex: Int
 }
 
-struct MarkDoseTakenIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "Mark dose taken"
-    static let isDiscoverable = false
-
-    @Parameter(title: "Medicine") var medicationID: String
-    @Parameter(title: "Day") var day: Date
-    @Parameter(title: "Dose") var slotIndex: Int
-
-    init() {}
-
-    init(dose: ScheduledDose) {
-        medicationID = dose.medicationID.uuidString
-        day = dose.day
-        slotIndex = dose.slotIndex
-    }
-
-    func perform() async throws -> some IntentResult {
-        if let id = UUID(uuidString: medicationID) {
-            await AlarmScheduler.shared.markTaken(DoseAlarmIntentDose(medicationID: id, day: day, slotIndex: slotIndex))
-        }
-        return .result()
-    }
-}
+// "Taken" (MarkDoseTakenIntent) is in Shared/, because the Home Screen widget uses it too.
 
 struct RemindAgainIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Remind me again"

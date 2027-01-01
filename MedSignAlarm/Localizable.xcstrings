@@ -1,0 +1,343 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@": {},
+    "%@, taken": {
+      "comment": "Widget: VoiceOver for a dose that's taken, e.g. 8:00 AM, taken",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@، تم الأخذ"
+          }
+        }
+      }
+    },
+    "%lld of %lld doses taken today": {
+      "comment": "Accessibility label for a medicine's progress today",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم تناول %1$lld من أصل %#@doses@ اليوم"
+          },
+          "substitutions": {
+            "doses": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg جرعات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg جرعة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg جرعة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg جرعة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg جرعتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg جرعة"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld of %#@doses@ taken today"
+          },
+          "substitutions": {
+            "doses": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg dose"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg doses"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg doses"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "After meal": {
+      "comment": "When option: take the medicine after eating",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد الأكل"
+          }
+        }
+      }
+    },
+    "Before meal": {
+      "comment": "When option: take the medicine before eating",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل الأكل"
+          }
+        }
+      }
+    },
+    "Before sleep": {
+      "comment": "When option: take the medicine before going to sleep",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قبل النوم"
+          }
+        }
+      }
+    },
+    "Choose medicine": {
+      "comment": "Widget configuration intent title",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر الدواء"
+          }
+        }
+      }
+    },
+    "Day": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اليوم"
+          }
+        }
+      }
+    },
+    "Dose": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرعة"
+          }
+        }
+      }
+    },
+    "Empty stomach": {
+      "comment": "When option: take the medicine on an empty stomach",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على معدة فارغة"
+          }
+        }
+      }
+    },
+    "Mark %@ as taken": {
+      "comment": "Widget: VoiceOver for a dose tile that marks it taken, e.g. Mark 8:00 AM as taken",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل أخذ جرعة %@"
+          }
+        }
+      }
+    },
+    "Mark as taken": {
+      "comment": "Widget: button that marks the next dose taken",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الأخذ"
+          }
+        }
+      }
+    },
+    "Mark dose taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل أخذ الجرعة"
+          }
+        }
+      }
+    },
+    "Medicine": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الدواء"
+          }
+        }
+      }
+    },
+    "Next dose": {
+      "comment": "Widget gallery: name of the next-dose widget",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجرعة القادمة"
+          }
+        }
+      }
+    },
+    "Next dose: %@, %@": {
+      "comment": "Widget: VoiceOver for the next dose, e.g. Next dose: Panadol, Monday 4:00 PM",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الجرعة القادمة: %1$@، %2$@"
+          }
+        }
+      }
+    },
+    "No doses": {
+      "comment": "Widget: shown when no medicine has a dose time",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا توجد جرعات"
+          }
+        }
+      }
+    },
+    "One medicine with its photo. Add one for each medicine and stack them to swipe between them.": {
+      "comment": "Widget gallery: description of the one-medicine widget",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دواء واحد مع صورته. أضف واحدًا لكل دواء وضعها فوق بعض للتمرير بينها."
+          }
+        }
+      }
+    },
+    "Pick the medicine this widget shows.": {
+      "comment": "Widget configuration intent description",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر الدواء الذي تعرضه هذه الأداة."
+          }
+        }
+      }
+    },
+    "Shows your next medicine and when to take it.": {
+      "comment": "Widget gallery: description of the next-dose widget",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض دواءك القادم ووقت أخذه."
+          }
+        }
+      }
+    },
+    "Taken": {
+      "comment": "Widget: today's doses of this medicine are all taken",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الأخذ"
+          }
+        }
+      }
+    },
+    "Tick dose": {
+      "comment": "App Intent title: the widget's tick that marks a dose taken",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تسجيل أخذ الجرعة"
+          }
+        }
+      }
+    },
+    "Tomorrow": {
+      "comment": "Widget: the next dose is tomorrow",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غدًا"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

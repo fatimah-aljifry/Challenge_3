@@ -12,5 +12,7 @@ import SwiftUI
 struct MedSignAlarmBundle: WidgetBundle {
     var body: some Widget {
         MedSignAlarm()
+        NextDoseWidget()
+        MedicineWidget()
     }
 }

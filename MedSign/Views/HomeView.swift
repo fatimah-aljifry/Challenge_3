@@ -122,6 +122,10 @@ struct HomeView: View {
         .fullScreenCover(item: $viewModel.prescriptionRequest) { request in
             PrescriptionFlowView(fileURL: request.fileURL)
         }
+        // First launch: the intro video plays by itself (once); the ▶ in the header replays it.
+        .fullScreenCover(isPresented: $viewModel.isIntroPresented) {
+            IntroVideoView { viewModel.introFinished() }
+        }
         .onOpenURL { url in
             viewModel.fileOpened(url)
         }
@@ -131,8 +135,15 @@ struct HomeView: View {
                 .presentationDragIndicator(.visible)
         }
         // Roll over to the new day when the app comes back, or when the clock passes midnight.
+        // Also logs any doses ticked on the Home Screen widget meanwhile.
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { viewModel.refreshDate() }
+            if phase == .active {
+                viewModel.applyWidgetTicks(in: modelContext)
+                viewModel.refreshDate()
+            }
+        }
+        .task {
+            viewModel.applyWidgetTicks(in: modelContext)
         }
         // Re-books the alarms on launch and whenever a medicine is added or a dose is checked off / undone.
         // On launch also re-writes the alarm text in the phone's current language.
@@ -167,7 +178,10 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isHeader)
             }
             Spacer(minLength: Layout.rowSpacing)
-            historyButton
+            HStack(spacing: Layout.tagSpacing) {
+                introButton
+                historyButton
+            }
         }
     }
 
@@ -305,6 +319,25 @@ struct HomeView: View {
         .accessibilityLabel(Text("Add medicine", comment: "Accessibility label for the add medicine button"))
         .padding(.horizontal, Layout.screenPadding)
         .padding(.bottom, Layout.bottomPadding)
+    }
+
+    /// ▶ in the header: plays the intro video (how MedSign works) again.
+    private var introButton: some View {
+        Button {
+            viewModel.introTapped()
+        } label: {
+            Label {
+                Text("How MedSign works", comment: "Intro video: title / accessibility label of the video")
+            } icon: {
+                Image(systemName: "play.fill")
+                    .font(.title3)
+                    .foregroundStyle(Color(.brandPrimary))
+                    .frame(minWidth: Layout.headerButtonHeight, minHeight: Layout.headerButtonHeight)
+            }
+            .labelStyle(.iconOnly)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
     }
 
     /// Clock in the header: opens History (doses taken and missed, newest day first).

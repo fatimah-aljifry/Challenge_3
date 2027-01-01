@@ -30,9 +30,11 @@ enum MedSignStore {
     }()
 
     #if DEBUG
-    /// Testing only: launching with `-resetData` deletes every medicine and taken dose, and cancels all alarms.
+    /// Testing only: launching with `-resetData` deletes every medicine and taken dose, cancels all alarms,
+    /// and plays the intro video again as on a first launch.
     static func resetIfRequested() {
         guard CommandLine.arguments.contains("-resetData") else { return }
+        UserDefaults.standard.removeObject(forKey: HomeViewModel.introSeenKey)
         let context = container.mainContext
         try? context.delete(model: DoseLog.self)
         try? context.delete(model: Medication.self)
